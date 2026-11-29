@@ -121,6 +121,48 @@ if (progressTrack) {
   updateProgress();
 }
 
+const journeyDock = document.querySelector(".journey-dock");
+const journeyCount = document.querySelector(".journey-count");
+const journeyTitle = document.querySelector(".journey-title");
+const journeyNext = document.querySelector(".journey-next");
+const chapters = [
+  { id: "about", title: "A little context" },
+  { id: "work", title: "Selected work" },
+  { id: "approach", title: "How I think" },
+  { id: "about-details", title: "The person behind the build" },
+  { id: "toolkit", title: "Current toolkit" },
+  { id: "signals", title: "Outside the build" },
+  { id: "contact", title: "Open channel" },
+];
+if (journeyDock && journeyCount && journeyTitle && journeyNext) {
+  const chapterSections = chapters
+    .map((chapter) => ({ ...chapter, element: document.getElementById(chapter.id) }))
+    .filter((chapter) => chapter.element);
+  let journeyFrame = 0;
+  const updateJourney = () => {
+    const marker = window.innerHeight * 0.42;
+    let activeIndex = 0;
+    chapterSections.forEach((chapter, index) => {
+      if (chapter.element.getBoundingClientRect().top <= marker) activeIndex = index;
+    });
+    const current = chapterSections[activeIndex];
+    const next = chapterSections[activeIndex + 1];
+    journeyCount.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(chapterSections.length).padStart(2, "0")}`;
+    journeyTitle.textContent = current?.title || "Start here";
+    journeyNext.href = next ? `#${next.id}` : "#top";
+    journeyNext.querySelector("strong").textContent = next?.title || "Back to the beginning";
+    journeyNext.querySelector("i").textContent = next ? "↘" : "↑";
+    journeyDock.classList.toggle("is-active", window.scrollY > 300);
+    journeyFrame = 0;
+  };
+  const queueJourney = () => {
+    if (!journeyFrame) journeyFrame = window.requestAnimationFrame(updateJourney);
+  };
+  window.addEventListener("scroll", queueJourney, { passive: true });
+  window.addEventListener("resize", queueJourney);
+  updateJourney();
+}
+
 // A quiet, lagging cursor accent for precise pointer devices only.
 const cursor = document.querySelector(".cursor-follower");
 if (

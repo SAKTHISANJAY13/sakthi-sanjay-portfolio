@@ -46,6 +46,61 @@ body {
   transform-origin: left center;
   box-shadow: 0 0 12px #d1f36a55;
 }
+.journey-dock {
+  position: fixed;
+  z-index: 18;
+  right: max(28px, calc((100vw - var(--max)) / 2 + 28px));
+  bottom: 28px;
+  width: 224px;
+  padding: 14px 16px 13px;
+  border: 1px solid #3b4033;
+  background: #141612f2;
+  box-shadow: 0 12px 40px #0005;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.journey-dock.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.journey-current {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+.journey-count,
+.journey-next > span {
+  color: var(--acid);
+  font: 9px var(--mono);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.journey-title {
+  overflow: hidden;
+  color: #aeb1a6;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.journey-next {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.journey-next > span { grid-column: 1 / -1; color: #858a7b; font-size: 8px; }
+.journey-next strong { font-size: 13px; font-weight: 500; }
+.journey-next i { color: var(--acid); font-size: 16px; font-style: normal; transition: transform 0.2s ease; }
+.journey-next:hover i { transform: translate(3px, 3px); }
 @media (hover: hover) and (pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor a,
@@ -1368,6 +1423,34 @@ a {
   }
 }
 @media (max-width: 600px) {
+  .journey-dock {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 13px;
+  }
+  .journey-current {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+  }
+  .journey-count,
+  .journey-title { font-size: 8px; }
+  .journey-next {
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding: 0 0 0 12px;
+  }
+  .journey-next > span { font-size: 7px; }
+  .journey-next strong { font-size: 11px; }
+  .journey-next i { font-size: 14px; }
   .hero-actions .resume-download {
     display: none;
   }
