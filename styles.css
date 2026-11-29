@@ -190,6 +190,11 @@ a {
   gap: 27px;
   margin-top: 30px;
 }
+.hero-actions .button,
+.hero-actions .text-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -1221,6 +1226,10 @@ a {
   }
   .hero-summary {
     max-width: 340px;
+  }
+  .hero-actions {
+    flex-wrap: wrap;
+    gap: 14px 22px;
   }
   .portrait-frame {
     width: 100%;
