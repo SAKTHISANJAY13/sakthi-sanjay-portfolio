@@ -28,6 +28,44 @@ body {
   line-height: 1.7;
   overflow-x: hidden;
 }
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button {
+    cursor: none;
+  }
+  .cursor-follower {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d1f36a99;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(var(--cursor-x, -50px), var(--cursor-y, -50px), 0) translate(-50%, -50%);
+    transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background 0.22s ease, opacity 0.2s ease;
+  }
+  .cursor-follower span {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    background: var(--acid);
+    transform: translate(-50%, -50%);
+  }
+  body.has-custom-cursor .cursor-follower { opacity: 1; }
+  body.has-custom-cursor .cursor-follower.is-hovering {
+    width: 54px;
+    height: 54px;
+    border-color: var(--acid);
+    background: #d1f36a16;
+  }
+}
 a {
   color: inherit;
   text-decoration: none;

@@ -100,6 +100,41 @@ if (content) {
 const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
+
+// A quiet, lagging cursor accent for precise pointer devices only.
+const cursor = document.querySelector(".cursor-follower");
+if (
+  cursor &&
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+  !reducedMotion
+) {
+  document.body.classList.add("has-custom-cursor");
+  let frame = 0;
+  let pointerX = -50;
+  let pointerY = -50;
+  window.addEventListener("pointermove", (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!frame) {
+      frame = window.requestAnimationFrame(() => {
+        cursor.style.setProperty("--cursor-x", `${pointerX}px`);
+        cursor.style.setProperty("--cursor-y", `${pointerY}px`);
+        frame = 0;
+      });
+    }
+    cursor.classList.toggle(
+      "is-hovering",
+      Boolean(event.target.closest("a, button, [role='button']")),
+    );
+  });
+  document.documentElement.addEventListener("pointerleave", () => {
+    cursor.style.opacity = "0";
+  });
+  document.documentElement.addEventListener("pointerenter", () => {
+    cursor.style.opacity = "";
+  });
+}
+
 const revealItems = document.querySelectorAll(".reveal");
 
 if ("IntersectionObserver" in window && !reducedMotion) {
