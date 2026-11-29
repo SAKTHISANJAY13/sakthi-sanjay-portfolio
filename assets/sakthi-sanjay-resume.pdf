@@ -1,0 +1,153 @@
+%PDF-1.4
+% portfolio resume
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 6511 >>
+stream
+0.95 0.96 0.92 rg 0 0 595 842 re f
+0.08 0.09 0.07 rg 0 812 595 30 re f
+0.100 0.120 0.090 rg
+BT /F2 24.0 Tf 1 0 0 1 44.0 770.0 Tm (SAKTHI SANJAY M) Tj ET
+0.340 0.430 0.060 rg
+BT /F2 8.5 Tf 1 0 0 1 44.0 765.5 Tm (SOFTWARE DEVELOPER  /  CSBS STUDENT) Tj ET
+0.350 0.370 0.330 rg
+BT /F1 7.7 Tf 1 0 0 1 44.0 748.3 Tm (Chennai, India   |   linkedin.com/in/sakthisanjaym   |   github.com/SAKTHISANJAY13) Tj ET
+0.350 0.430 0.080 rg
+1.50 w
+44 743 m 551 743 l S
+0.250 0.270 0.230 rg
+BT /F1 9.0 Tf 1 0 0 1 44.0 719.0 Tm (Computer Science and Business Systems student building full-stack collaboration products and applied machine) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 9.0 Tf 1 0 0 1 44.0 707.0 Tm (learning systems. Interested in product engineering, real-time systems, data pipelines, and geospatial computer) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 9.0 Tf 1 0 0 1 44.0 695.0 Tm (vision.) Tj ET
+0.310 0.400 0.060 rg
+BT /F2 8.0 Tf 1 0 0 1 44.0 677.0 Tm (SELECTED PROJECTS) Tj ET
+0.800 0.820 0.760 rg
+0.65 w
+139 682 m 551 682 l S
+0.120 0.140 0.110 rg
+BT /F2 9.0 Tf 1 0 0 1 44.0 660.0 Tm (DevCollab  |  Real-time developer collaboration) Tj ET
+0.400 0.420 0.380 rg
+BT /F1 7.4 Tf 1 0 0 1 517.0 661.6 Tm (2025-2026) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 648.5 Tm (Built a full-stack Kanban workspace with role-based workspaces, secure team invitations, and live task synchronization) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 637.5 Tm (using Socket.IO and Redis Pub/Sub. Added project-aware AI assistance through multiple model providers, with secure API-) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 626.5 Tm (key management.  Stack: Next.js, TypeScript, MongoDB, Socket.IO, Redis.) Tj ET
+0.120 0.140 0.110 rg
+BT /F2 9.0 Tf 1 0 0 1 44.0 613.0 Tm (ProofWork  |  Evidence-based skill verification) Tj ET
+0.400 0.420 0.380 rg
+BT /F1 7.4 Tf 1 0 0 1 524.6 614.6 Tm (Project) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 601.5 Tm (Developed a role-based platform for student profiles, organization management, structured skills, challenge) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 590.5 Tm (evaluations, and submission history. Connected evidence to competency profiles for employer discovery and comparison.) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 579.5 Tm (Stack: React, Node.js, Express, MongoDB, Redis, JWT.) Tj ET
+0.120 0.140 0.110 rg
+BT /F2 9.0 Tf 1 0 0 1 44.0 566.0 Tm (ORIGIN  |  Oil-spill detection and source attribution) Tj ET
+0.400 0.420 0.380 rg
+BT /F1 7.4 Tf 1 0 0 1 490.6 567.6 Tm (Research project) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 554.5 Tm (Designed a SegFormer-B0 pipeline for oil-slick segmentation in Sentinel-1 SAR imagery, with geospatial mapping and) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 543.5 Tm (look-alike discrimination. Combined environmental drift modelling, AIS vessel tracks, and forward-backward consistency) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 532.5 Tm (to test possible release areas and time windows.  Stack: PyTorch, GDAL, Rasterio, Sentinel-1/2, AIS.) Tj ET
+0.120 0.140 0.110 rg
+BT /F2 9.0 Tf 1 0 0 1 44.0 519.0 Tm (ResumeRanker  |  Candidate retrieval pipeline) Tj ET
+0.400 0.420 0.380 rg
+BT /F1 7.4 Tf 1 0 0 1 486.8 520.6 Tm (Challenge project) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 507.5 Tm (Implemented a streaming first-stage ranking pipeline with gzip/JSONL ingestion, filtering, modular) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 496.5 Tm (title/keyword/experience scorers, bounded top-K heap selection, and CSV export.  Stack: Python, regex, heapq, pytest.) Tj ET
+0.310 0.400 0.060 rg
+BT /F2 8.0 Tf 1 0 0 1 44.0 477.0 Tm (EXPERIENCE & EDUCATION) Tj ET
+0.800 0.820 0.760 rg
+0.65 w
+139 482.0 m 551 482.0 l S
+0.120 0.140 0.110 rg
+BT /F2 9.0 Tf 1 0 0 1 44.0 460.0 Tm (MERN Stack Intern  |  Altruisty Innovation Pvt Ltd) Tj ET
+0.400 0.420 0.380 rg
+BT /F1 7.4 Tf 1 0 0 1 505.7 461.6 Tm (Nov-Dec 2025) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 448.5 Tm (Built full-stack features, integrated client interfaces with backend APIs, and implemented REST endpoints and JWT) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 437.5 Tm (authentication.) Tj ET
+0.120 0.140 0.110 rg
+BT /F2 9.0 Tf 1 0 0 1 44.0 424.0 Tm (B.Tech, Computer Science and Business Systems  |  Chennai Institute of Technology) Tj ET
+0.400 0.420 0.380 rg
+BT /F1 7.4 Tf 1 0 0 1 517.0 425.6 Tm (2024-2028) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.5 Tf 1 0 0 1 52.0 412.5 Tm (CGPA 8.48  |  Class XII: 92%  |  Class X: 89.6%) Tj ET
+0.310 0.400 0.060 rg
+BT /F2 8.0 Tf 1 0 0 1 44.0 393.0 Tm (SKILLS) Tj ET
+0.800 0.820 0.760 rg
+0.65 w
+139 398.0 m 551 398.0 l S
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 376.6 Tm (Languages: C, C++, Java, Python, JavaScript, TypeScript  |  Frontend: React, Next.js, HTML, CSS, Tailwind CSS  |  Backend:) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 365.6 Tm (Node.js, Express, REST APIs, Socket.IO  |  Data: MongoDB, PostgreSQL, MySQL, Redis  |  ML/Geo: PyTorch, SegFormer, GDAL,) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 354.6 Tm (Rasterio  |  Core CS: Data structures, algorithms, OS, networks, DBMS) Tj ET
+0.310 0.400 0.060 rg
+BT /F2 8.0 Tf 1 0 0 1 44.0 337.0 Tm (RECOGNITION & LEADERSHIP) Tj ET
+0.800 0.820 0.760 rg
+0.65 w
+139 342.0 m 551 342.0 l S
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 320.6 Tm (DevFusion: The Developers Hackathon 2.0 — Finalist among 1,200+ registrations  |  Hacksagon — Finalist  |  Vice President,) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 309.6 Tm (CSBS Department  |  National-level symposium organizing team) Tj ET
+0.310 0.400 0.060 rg
+BT /F2 8.0 Tf 1 0 0 1 44.0 292.0 Tm (COMPETITIVE PROGRAMMING & CERTIFICATIONS) Tj ET
+0.800 0.820 0.760 rg
+0.65 w
+139 297.0 m 551 297.0 l S
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 275.6 Tm (LeetCode: 750+ problems solved, peak contest rating 1901 \(top 4.6%\)  |  CodeChef: 2-star, peak rating 1462  |) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 264.6 Tm (Certifications: Anthropic Claude 101 and Claude Code 101; Cisco CCNA: Introduction to Networks and Introduction to Modern) Tj ET
+0.250 0.270 0.230 rg
+BT /F1 8.4 Tf 1 0 0 1 44.0 253.6 Tm (AI; NPTEL Data Analytics Using Python) Tj ET
+0.800 0.820 0.760 rg
+0.65 w
+44 35 m 551 35 l S
+0.420 0.440 0.390 rg
+BT /F1 7.2 Tf 1 0 0 1 44.0 17.8 Tm (Sakthi Sanjay  |  Professional profile) Tj ET
+0.420 0.440 0.390 rg
+BT /F1 7.2 Tf 1 0 0 1 521.0 17.8 Tm (1 / 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000028 00000 n 
+0000000077 00000 n 
+0000000134 00000 n 
+0000000270 00000 n 
+0000000367 00000 n 
+0000000469 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+7032
+%%EOF

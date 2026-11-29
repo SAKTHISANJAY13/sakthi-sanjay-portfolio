@@ -18,6 +18,9 @@ if (content) {
       )
         link.href = links.github;
     });
+  document.querySelectorAll(".resume-download").forEach((link) => {
+    link.href = links.resume;
+  });
   const summary = document.querySelector(".hero-summary");
   if (summary) summary.textContent = content.profile.summary;
   document.querySelectorAll(".intro-body p").forEach((paragraph, index) => {

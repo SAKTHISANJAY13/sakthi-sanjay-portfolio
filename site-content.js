@@ -15,6 +15,7 @@ window.SITE_CONTENT = {
       github: "https://github.com/SAKTHISANJAY13",
       leetcode: "https://leetcode.com/u/sakthisanjay1309/",
       codechef: "https://www.codechef.com/users/sakthisanjay13",
+      resume: "/assets/sakthi-sanjay-resume.pdf",
     },
   },
   projects: [

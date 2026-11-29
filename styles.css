@@ -1276,6 +1276,9 @@ a {
   }
 }
 @media (max-width: 600px) {
+  .hero-actions .resume-download {
+    display: none;
+  }
   html {
     scroll-padding-top: 65px;
   }
