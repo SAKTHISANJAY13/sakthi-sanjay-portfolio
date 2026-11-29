@@ -14,7 +14,7 @@ Open `http://localhost:4173`.
 
 Edit `site-content.js` to update the profile summary, social links, project case studies, education, skills, and competitive programming details. The page structure and visual presentation live in `index.html` and `styles.css`. Replace `assets/portrait.png` to update the portrait.
 
-The source resume includes personal contact information. The public site intentionally links to LinkedIn and GitHub without publishing the resume email or phone number.
+The resume download is the original PDF supplied for this portfolio. Replace `assets/sakthi-sanjay-resume.pdf` with your latest PDF whenever you update it.
 
 ## Accessibility and performance
 

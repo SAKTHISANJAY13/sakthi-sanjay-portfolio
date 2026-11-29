@@ -272,6 +272,7 @@ a {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
+  transform: translateY(-12px);
   filter: contrast(1.04) brightness(0.86);
 }
 .orbit {
