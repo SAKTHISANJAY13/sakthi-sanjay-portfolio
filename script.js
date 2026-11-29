@@ -101,6 +101,26 @@ const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
 
+const progressTrack = document.querySelector(".scroll-progress");
+if (progressTrack) {
+  let progressFrame = 0;
+  const updateProgress = () => {
+    const distance = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = distance > 0 ? window.scrollY / distance : 0;
+    progressTrack.style.setProperty(
+      "--scroll-progress",
+      String(Math.min(1, Math.max(0, progress))),
+    );
+    progressFrame = 0;
+  };
+  const queueProgress = () => {
+    if (!progressFrame) progressFrame = window.requestAnimationFrame(updateProgress);
+  };
+  window.addEventListener("scroll", queueProgress, { passive: true });
+  window.addEventListener("resize", queueProgress);
+  updateProgress();
+}
+
 // A quiet, lagging cursor accent for precise pointer devices only.
 const cursor = document.querySelector(".cursor-follower");
 if (
@@ -135,6 +155,9 @@ if (
   });
 }
 
+document
+  .querySelectorAll("main section:not(.hero) .section-label, main section:not(.hero) h2")
+  .forEach((item) => item.classList.add("reveal"));
 const revealItems = document.querySelectorAll(".reveal");
 
 if ("IntersectionObserver" in window && !reducedMotion) {
