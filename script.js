@@ -1,0 +1,93 @@
+const year = document.querySelector('#year');
+if (year) year.textContent = String(new Date().getFullYear());
+
+const content = window.SITE_CONTENT;
+if (content) {
+  const links = content.profile.links;
+  document.querySelectorAll('a[href*="linkedin.com/in/sakthisanjaym"]').forEach((link) => { link.href = links.linkedin; });
+  document.querySelectorAll('a[href*="github.com/SAKTHISANJAY13"]').forEach((link) => {
+    if (!link.href.includes('/DevCollab') && !link.href.includes('/ResumeRanker')) link.href = links.github;
+  });
+  const summary = document.querySelector('.hero-summary');
+  if (summary) summary.textContent = content.profile.summary;
+  document.querySelectorAll('.intro-body p').forEach((paragraph, index) => {
+    if (content.profile.about[index]) paragraph.textContent = content.profile.about[index];
+  });
+  document.querySelectorAll('#work .project').forEach((article, index) => {
+    const project = content.projects[index];
+    if (!project) return;
+    article.querySelector('h3').textContent = project.name;
+    article.querySelector('.project-lede').textContent = project.lede;
+    const meta = article.querySelectorAll('.project-meta span');
+    if (meta[0]) meta[0].textContent = project.category;
+    if (meta[1]) meta[1].textContent = project.date;
+    const rows = article.querySelectorAll('.case-row p');
+    if (rows[0]) rows[0].textContent = project.question;
+    if (rows[1]) rows[1].textContent = project.design;
+    const tags = article.querySelector('.tags');
+    if (tags) tags.innerHTML = project.tags.map((tag) => `<span>${tag}</span>`).join('');
+    const repoLink = article.querySelector('.project-link');
+    if (project.repo && repoLink) repoLink.href = project.repo;
+    if (project.note) {
+      let note = article.querySelector('.project-note');
+      if (!note) { note = document.createElement('p'); note.className = 'project-note'; article.querySelector('.project-copy').append(note); }
+      note.textContent = project.note;
+    }
+  });
+  document.querySelectorAll('.detail-line').forEach((line, index) => {
+    const item = content.education[index];
+    if (!item) return;
+    line.querySelector('span').textContent = item.label;
+    const p = line.querySelector('p');
+    p.replaceChildren();
+    const title = document.createElement('strong'); title.textContent = item.title; p.append(title, document.createElement('br'), document.createTextNode(item.detail));
+    if (item.note) { p.append(document.createElement('br'), document.createTextNode(item.note)); }
+  });
+  document.querySelectorAll('.skill-groups > div').forEach((row, index) => {
+    const item = content.skills[index];
+    if (item) { row.querySelector('span').textContent = item.label; row.querySelector('p').textContent = item.value; }
+  });
+  document.querySelectorAll('.signal-grid > div').forEach((card, index) => {
+    const item = content.signals[index];
+    if (!item) return;
+    card.querySelector('h3').textContent = item.title;
+    const details = card.querySelectorAll('p:not(.signal-label)');
+    if (details[0]) details[0].textContent = item.detail;
+    if (item.note && details[1]) details[1].textContent = item.note;
+    const link = card.querySelector('a');
+    if (link) { link.href = links[item.urlKey]; link.firstChild.textContent = item.link + ' '; }
+  });
+}
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealItems = document.querySelectorAll('.reveal');
+
+if ('IntersectionObserver' in window && !reducedMotion) {
+  const observer = new IntersectionObserver((entries, activeObserver) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        activeObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+  revealItems.forEach((item) => observer.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add('is-visible'));
+}
+
+// Add a restrained pointer tilt to the portrait orbit on devices with a mouse.
+const portrait = document.querySelector('.portrait-wrap');
+if (portrait && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion) {
+  portrait.addEventListener('pointermove', (event) => {
+    const bounds = portrait.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    portrait.style.setProperty('--pointer-x', `${x * 9}px`);
+    portrait.style.setProperty('--pointer-y', `${y * 7}px`);
+  });
+  portrait.addEventListener('pointerleave', () => {
+    portrait.style.setProperty('--pointer-x', '0px');
+    portrait.style.setProperty('--pointer-y', '0px');
+  });
+}
