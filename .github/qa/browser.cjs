@@ -9,6 +9,7 @@ const assert = require("node:assert/strict");
   try {
     for (const width of [1440, 768, 390, 320]) {
       const page = await browser.newPage({
+        baseURL: process.argv[2] || "http://127.0.0.1:4185",
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
       });
