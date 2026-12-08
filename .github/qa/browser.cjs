@@ -1,0 +1,82 @@
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--disable-dev-shm-usage"],
+    timeout: 15000,
+  });
+  try {
+    for (const width of [1440, 768, 390, 320]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        reducedMotion: "reduce",
+      });
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(process.argv[2] || "http://127.0.0.1:4185");
+      assert.equal(
+        await page
+          .locator("h1")
+          .innerText()
+          .then((t) => t.replace(/\s/g, "")),
+        "SakthiSanjay.",
+      );
+      assert(
+        await page
+          .locator(".portrait img")
+          .evaluate((i) => i.complete && i.naturalWidth > 0),
+      );
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "page width " + width,
+      );
+      if (width === 1440 || width === 390)
+        await page.screenshot({ path: "/tmp/preview-" + width + ".png" });
+      if (width < 651) {
+        await page.locator(".menu").click();
+        await page.keyboard.press("Escape");
+        assert.equal(
+          await page.locator(".menu").getAttribute("aria-expanded"),
+          "false",
+        );
+        await page.locator(".menu").click();
+      }
+      await page.locator('nav a[href="#work"]').click();
+      for (const id of ["devcollab", "origin", "resumeranker"]) {
+        await page.locator('.project-index a[href="#' + id + '"]').click();
+        const panel = page.locator("#" + id);
+        assert(await panel.isVisible());
+        for (const j of [1, 2, 0]) {
+          await panel.locator("[data-step]").nth(j).click();
+          assert.equal(await panel.getAttribute("data-stage"), String(j));
+        }
+        await panel.locator("summary").focus();
+        await page.keyboard.press("Enter");
+        assert(await panel.locator("details").evaluate((e) => e.open));
+        if (width === 1440 && id === "origin")
+          await panel.screenshot({ path: "/tmp/case.png" });
+        await panel.locator("summary").click();
+      }
+      await page.reload();
+      assert(await page.locator("#resumeranker").isVisible());
+      for (const s of await page.locator(".skills summary").all())
+        await s.click();
+      for (const a of await page.locator('a[href^="#"]').all())
+        assert((await page.locator(await a.getAttribute("href")).count()) > 0);
+      const resume = await page.request.get("/assets/sakthi-sanjay-resume.pdf");
+      assert.equal(resume.status(), 200);
+      assert.equal((await resume.body()).subarray(0, 4).toString(), "%PDF");
+      assert.equal(errors.length, 0, errors.join("\n"));
+      console.log(width + "px OK");
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
