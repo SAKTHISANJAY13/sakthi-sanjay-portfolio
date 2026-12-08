@@ -127,3 +127,69 @@ window.SITE_CONTENT = {
     },
   ],
 };
+
+// The diagrams are explanatory models of the projects, with selectable stages.
+window.SITE_CONTENT.projects.forEach((project, index) =>
+  Object.assign(
+    project,
+    [
+      {
+        id: "devcollab",
+        field: "Product engineering",
+        diagram: "Workspace synchronization",
+        stages: [
+          [
+            "Workspace",
+            "Role-based access defines who can work inside each team space.",
+          ],
+          [
+            "Event bus",
+            "Socket.IO delivers workspace events. Redis Pub/Sub distributes updates across connections.",
+          ],
+          [
+            "Team view",
+            "Connected teammates see shared task changes in their workspace.",
+          ],
+        ],
+      },
+      {
+        id: "origin",
+        field: "Geospatial ML",
+        diagram: "Source attribution",
+        stages: [
+          [
+            "Observe",
+            "Sentinel-1/2 imagery provides the observations used to identify potential slicks.",
+          ],
+          [
+            "Segment",
+            "SegFormer-B0 identifies candidate slick regions for further discrimination.",
+          ],
+          [
+            "Attribute",
+            "Drift simulations and AIS vessel tracks help narrow the plausible source.",
+          ],
+        ],
+      },
+      {
+        id: "resumeranker",
+        field: "Data systems",
+        diagram: "Candidate retrieval",
+        stages: [
+          [
+            "Stream",
+            "Read compressed JSONL records sequentially, filtering candidates as they arrive.",
+          ],
+          [
+            "Score",
+            "Combine title, skill and experience signals through modular scorers.",
+          ],
+          [
+            "Retain",
+            "A bounded min-heap retains the top candidates while the stream continues.",
+          ],
+        ],
+      },
+    ][index],
+  ),
+);

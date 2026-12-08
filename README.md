@@ -1,21 +1,11 @@
 # Sakthi Sanjay — Portfolio
 
-A handcrafted, responsive portfolio built with semantic HTML, CSS, and vanilla JavaScript. No runtime framework or third-party animation dependency is required.
+A static portfolio with project diagrams, expandable case studies and a responsive chapter navigation. Production serves HTML, CSS, JavaScript and local assets directly.
 
-## Run locally
+## Edit and preview
 
-```sh
-python3 -m http.server 4173
-```
+Update facts, project stages, skills and links in `site-content.js`. Run `node build.cjs` to regenerate `index.html`. Layout markup and the diagram artwork live in `build.cjs`, visual styling in `styles.css`, and interactive behavior in `script.js`. The generated page includes every case study for visitors without JavaScript.
 
-Open `http://localhost:4173`.
+Start `python3 -m http.server 4173` and open http://localhost:4173. Commit both the source change and regenerated HTML. Push to the connected main branch for Vercel deployment.
 
-## Update the portfolio
-
-Edit `site-content.js` to update the profile summary, social links, project case studies, education, skills, and competitive programming details. The page structure and visual presentation live in `index.html` and `styles.css`. Replace `assets/portrait.png` to update the portrait.
-
-The resume download is the original PDF supplied for this portfolio. Replace `assets/sakthi-sanjay-resume.pdf` with your latest PDF whenever you update it.
-
-## Accessibility and performance
-
-The page uses landmarks, a skip link, keyboard accessible anchors, responsive layouts, a reduced motion mode, system fallbacks for web fonts, a single optimized portrait, and no JavaScript animation library.
+The hero uses `assets/portrait.webp`. The social preview uses `assets/social.jpg`. The download uses the supplied PDF at `assets/sakthi-sanjay-resume.pdf`.
