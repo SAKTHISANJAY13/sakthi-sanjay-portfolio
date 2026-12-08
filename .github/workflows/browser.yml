@@ -15,6 +15,7 @@ jobs:
       - run: node /tmp/portfolio-qa/node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Verify project navigation and responsive layouts
         run: |
+          set -o pipefail
           python3 -m http.server 4185 --bind 127.0.0.1 >/tmp/portfolio-server.log 2>&1 &
           NODE_PATH=/tmp/portfolio-qa/node_modules node .github/qa/browser.cjs 2>&1 | tee /tmp/browser-check.log
       - uses: actions/upload-artifact@v4

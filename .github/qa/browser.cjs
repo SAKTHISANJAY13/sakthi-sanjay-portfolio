@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
       const page = await browser.newPage({
         baseURL: process.argv[2] || "http://127.0.0.1:4185",
         viewport: { width, height: 900 },
-        reducedMotion: "reduce",
+        reducedMotion: width === 768 ? "no-preference" : "reduce",
       });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));

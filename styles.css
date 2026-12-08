@@ -655,15 +655,6 @@ footer {
   .hero h1 {
     font-size: clamp(72px, 18vw, 104px);
   }
-  .hero h1 br {
-    display: none;
-  }
-  .hero h1 em:before {
-    content: " ";
-  }
-  .hero h1 em {
-    margin-left: 0.1em;
-  }
   .intro {
     margin: 18px 0;
     max-width: 38ch;
