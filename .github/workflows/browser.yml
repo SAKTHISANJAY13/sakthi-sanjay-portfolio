@@ -12,7 +12,6 @@ jobs:
         with:
           node-version: 24
       - run: npm install --prefix /tmp/portfolio-qa playwright-core@1.65.2
-      - run: node /tmp/portfolio-qa/node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Verify project navigation and responsive layouts
         run: |
           set -o pipefail
