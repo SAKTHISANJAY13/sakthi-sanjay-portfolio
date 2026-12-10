@@ -197,6 +197,7 @@ window.SITE_CONTENT.projects.forEach((project, index) =>
 
 window.SITE_CONTENT.featured = {
   name: "ProofWork",
+  repo: "https://github.com/SAKTHISANJAY13/Proofofwork",
   summary: "A skill verification platform where coding submissions become evidence employers can trace back to the work.",
   tags: ["React", "Node.js", "Express", "MongoDB", "Redis"],
   stages: [
