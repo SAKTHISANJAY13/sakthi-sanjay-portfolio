@@ -26,7 +26,7 @@ const assert = require("node:assert/strict");
       );
       assert(
         await page
-          .locator(".portrait img")
+          .locator(".portrait .exposure > img")
           .evaluate((i) => i.complete && i.naturalWidth > 0),
       );
       assert(
