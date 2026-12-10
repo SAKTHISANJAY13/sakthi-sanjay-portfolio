@@ -1,4 +1,4 @@
-// Update this file to change portfolio facts, links, skills, and project stories.
+// Portfolio content and project workflows.
 window.SITE_CONTENT = {
   profile: {
     name: "Sakthi Sanjay M",
@@ -20,6 +20,49 @@ window.SITE_CONTENT = {
   },
   projects: [
     {
+      name: "ProofWork",
+      repo: "https://github.com/SAKTHISANJAY13/Proofofwork",
+      summary:
+        "A skill verification platform where coding submissions become evidence employers can trace back to the work.",
+      tags: ["React", "Node.js", "Express", "MongoDB", "Redis"],
+      stages: [
+        {
+          label: "Submission",
+          title: "Versioned challenge",
+          detail:
+            "A student submits C++ against a specific challenge version. The submission enters a recoverable grading queue.",
+          input: "Student submission",
+          output: "Grading queue",
+          symbol: "{ }",
+        },
+        {
+          label: "Evidence",
+          title: "Traceable skill evidence",
+          detail:
+            "A worker grades the submission against hidden tests in a local sandbox. The result links the demonstrated skill to its source.",
+          input: "Graded result",
+          output: "Skill profile",
+          symbol: "≡",
+        },
+        {
+          label: "Discovery",
+          title: "Employer discovery",
+          detail:
+            "Approved employers search demonstrated skills, inspect evidence and compare shortlisted candidates.",
+          input: "Verified skill",
+          output: "Candidate shortlist",
+          symbol: "⌕",
+        },
+      ],
+      id: "proofwork",
+      field: "Skill verification",
+      lede: "A skill verification platform where coding submissions become evidence employers can trace back to the work.",
+      question:
+        "How can an employer trace a skill claim back to work a candidate actually submitted?",
+      design:
+        "A React frontend and Express API share submission and evidence records with a separate worker. Keeping grading off the request path lets queued submissions recover independently.",
+    },
+    {
       name: "DevCollab",
       demo: "https://devcollab-gold.vercel.app",
       category: "FULL-STACK PRODUCT",
@@ -31,6 +74,23 @@ window.SITE_CONTENT = {
         "Next.js and TypeScript on the product layer; MongoDB for application data; Socket.IO with Redis Pub/Sub for live updates. Role based workspaces and an AI assistant round out the workflow.",
       tags: ["Next.js", "TypeScript", "Socket.IO", "Redis", "MongoDB"],
       repo: "https://github.com/SAKTHISANJAY13/DevCollab",
+      id: "devcollab",
+      field: "Product engineering",
+      diagram: "Workspace synchronization",
+      stages: [
+        [
+          "Workspace",
+          "Role-based access defines who can work inside each team space.",
+        ],
+        [
+          "Event bus",
+          "Socket.IO delivers workspace events. Redis Pub/Sub distributes updates across connections.",
+        ],
+        [
+          "Team view",
+          "Connected teammates see shared task changes in their workspace.",
+        ],
+      ],
     },
     {
       name: "ORIGIN",
@@ -43,18 +103,23 @@ window.SITE_CONTENT = {
         "Segment oil slick candidates in Sentinel imagery, discriminate SAR look-alikes, then compare environmental drift simulations with observed detections and AIS vessel tracks.",
       tags: ["PyTorch", "SegFormer-B0", "Sentinel-1 SAR", "GDAL", "AIS"],
       note: "Built from the project description in my resume · repository details not publicly verified",
-    },
-    {
-      name: "ResumeRanker",
-      category: "DATA SYSTEMS / RETRIEVAL",
-      date: "CHALLENGE PROJECT",
-      lede: "A CPU-only first stage for narrowing a large candidate pool before more expensive ranking.",
-      question:
-        "How do you keep the first pass fast and memory bounded while favouring recall?",
-      design:
-        "A streaming gzip/JSONL loader feeds filtering, text building and modular title, keyword and experience scorers. A fixed-size min-heap keeps the current top candidates; the exporter writes the final ranking.",
-      tags: ["Python", "Streaming", "Regex", "heapq", "pytest"],
-      repo: "https://github.com/SAKTHISANJAY13/ResumeRanker",
+      id: "origin",
+      field: "Geospatial ML",
+      diagram: "Source attribution",
+      stages: [
+        [
+          "Observe",
+          "Sentinel-1/2 imagery provides the observations used to identify potential slicks.",
+        ],
+        [
+          "Segment",
+          "SegFormer-B0 identifies candidate slick regions for further discrimination.",
+        ],
+        [
+          "Attribute",
+          "Drift simulations and AIS vessel tracks help narrow the plausible source.",
+        ],
+      ],
     },
   ],
   education: [
@@ -127,82 +192,4 @@ window.SITE_CONTENT = {
       link: "More on GitHub",
     },
   ],
-};
-
-// The diagrams are explanatory models of the projects, with selectable stages.
-window.SITE_CONTENT.projects.forEach((project, index) =>
-  Object.assign(
-    project,
-    [
-      {
-        id: "devcollab",
-        field: "Product engineering",
-        diagram: "Workspace synchronization",
-        stages: [
-          [
-            "Workspace",
-            "Role-based access defines who can work inside each team space.",
-          ],
-          [
-            "Event bus",
-            "Socket.IO delivers workspace events. Redis Pub/Sub distributes updates across connections.",
-          ],
-          [
-            "Team view",
-            "Connected teammates see shared task changes in their workspace.",
-          ],
-        ],
-      },
-      {
-        id: "origin",
-        field: "Geospatial ML",
-        diagram: "Source attribution",
-        stages: [
-          [
-            "Observe",
-            "Sentinel-1/2 imagery provides the observations used to identify potential slicks.",
-          ],
-          [
-            "Segment",
-            "SegFormer-B0 identifies candidate slick regions for further discrimination.",
-          ],
-          [
-            "Attribute",
-            "Drift simulations and AIS vessel tracks help narrow the plausible source.",
-          ],
-        ],
-      },
-      {
-        id: "resumeranker",
-        field: "Data systems",
-        diagram: "Candidate retrieval",
-        stages: [
-          [
-            "Stream",
-            "Read compressed JSONL records sequentially, filtering candidates as they arrive.",
-          ],
-          [
-            "Score",
-            "Combine title, skill and experience signals through modular scorers.",
-          ],
-          [
-            "Retain",
-            "A bounded min-heap retains the top candidates while the stream continues.",
-          ],
-        ],
-      },
-    ][index],
-  ),
-);
-
-window.SITE_CONTENT.featured = {
-  name: "ProofWork",
-  repo: "https://github.com/SAKTHISANJAY13/Proofofwork",
-  summary: "A skill verification platform where coding submissions become evidence employers can trace back to the work.",
-  tags: ["React", "Node.js", "Express", "MongoDB", "Redis"],
-  stages: [
-    {label:"Submission", title:"Versioned challenge", detail:"A student submits C++ against a specific challenge version. The submission enters a recoverable grading queue.", input:"Student submission", output:"Grading queue", symbol:"{ }"},
-    {label:"Evidence", title:"Traceable skill evidence", detail:"A worker grades the submission against hidden tests in a local sandbox. The result links the demonstrated skill to its source.", input:"Graded result", output:"Skill profile", symbol:"≡"},
-    {label:"Discovery", title:"Employer discovery", detail:"Approved employers search demonstrated skills, inspect evidence and compare shortlisted candidates.", input:"Verified skill", output:"Candidate shortlist", symbol:"⌕"}
-  ]
 };

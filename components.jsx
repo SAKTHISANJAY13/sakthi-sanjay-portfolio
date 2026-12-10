@@ -13,7 +13,7 @@ const iconUrls = new Map(
   ]),
 );
 const diagramArt = projects.map(
-  (p) => document.querySelector("#" + p.id + " .diagram").innerHTML,
+  (p) => document.querySelector("#" + p.id + " .diagram")?.innerHTML,
 );
 const groups = [...document.querySelectorAll(".skills details")].map((el) => ({
   label: el.querySelector("summary").textContent,
@@ -97,12 +97,16 @@ function CaseStudy({ project: p, index }) {
   const [stage, setStage] = useState(0);
   return (
     <article className={"project show p" + index} id={p.id} data-stage={stage}>
-      <DiagramPlayer
-        project={p}
-        index={index}
-        stage={stage}
-        setStage={setStage}
-      />
+      {p.id === "proofwork" ? (
+        <ProofWorkPreview project={p} />
+      ) : (
+        <DiagramPlayer
+          project={p}
+          index={index}
+          stage={stage}
+          setStage={setStage}
+        />
+      )}
       <div className="project-text">
         <span className="mono">{p.field}</span>
         <h3>{p.name}</h3>
@@ -120,8 +124,20 @@ function CaseStudy({ project: p, index }) {
           href={p.repo || content.profile.links.resume}
           download={p.repo ? undefined : true}
         >
-          {p.repo ? "View repository ↗" : "Project in résumé ↓"}
+          {p.id === "proofwork"
+            ? "GitHub · access required ↗"
+            : p.repo
+              ? "View repository ↗"
+              : "Project in résumé ↓"}
         </a>
+        {p.id === "proofwork" && (
+          <a
+            className="line-link demo-link"
+            href={content.profile.links.linkedin}
+          >
+            Request a demo ↗
+          </a>
+        )}
         {p.demo && (
           <a className="line-link demo-link" href={p.demo}>
             Live demo ↗
@@ -225,6 +241,26 @@ createRoot(document.querySelector("#project-explorer")).render(
 );
 createRoot(document.querySelector(".skills")).render(<StackFinder />);
 
-createRoot(document.querySelector("#proof-study")).render(
-  <ProofWorkPreview project={content.featured} />,
-);
+function PalettePicker() {
+  const [palette, setPalette] = useState("Grape");
+  return (
+    <div className="palette" role="group" aria-label="Choose a color palette">
+      <span>Remix colors</span>
+      {["Grape", "Tangerine", "Lagoon"].map((name) => (
+        <button
+          type="button"
+          key={name}
+          data-tone={name}
+          aria-pressed={name === palette}
+          aria-label={name}
+          title={name}
+          onClick={() => {
+            setPalette(name);
+            document.documentElement.dataset.tone = name;
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+createRoot(document.querySelector("#palette-picker")).render(<PalettePicker />);

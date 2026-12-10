@@ -46,7 +46,7 @@ const assert = require("node:assert/strict");
         );
         await page.locator(".menu").click();
       }
-      await page.locator('header nav a[href="#proofwork"]').click();
+      await page.locator('header nav a[href="#work"]').click();
       for (const stage of ["Evidence", "Discovery", "Submission"]) {
         const button = page
           .locator(".proof-controls")
@@ -58,9 +58,14 @@ const assert = require("node:assert/strict");
         await page
           .locator("#proofwork")
           .screenshot({ path: "/tmp/preview-proof-" + width + ".png" });
-      if (width < 651) await page.locator(".menu").click();
-      await page.locator('header nav a[href="#work"]').click();
-      for (const id of ["devcollab", "origin", "resumeranker"]) {
+      assert.equal(await page.locator(".project-index a").count(), 3);
+      assert.equal(await page.locator("section#proofwork").count(), 0);
+      await page.getByRole("button", { name: "Lagoon", exact: true }).click();
+      assert.equal(
+        await page.locator("html").getAttribute("data-tone"),
+        "Lagoon",
+      );
+      for (const id of ["devcollab", "origin"]) {
         await page.locator('.project-index a[href="#' + id + '"]').click();
         const panel = page.locator("#" + id);
         assert(await panel.isVisible());
@@ -78,7 +83,7 @@ const assert = require("node:assert/strict");
       const player = page.getByRole("button", { name: "Play walkthrough" });
       await player.click();
       await page.waitForFunction(
-        () => document.querySelector("#resumeranker").dataset.stage === "1",
+        () => document.querySelector("#origin").dataset.stage === "1",
       );
       await page.getByRole("button", { name: "Pause walkthrough" }).click();
       const search = page.getByRole("searchbox");
@@ -89,9 +94,9 @@ const assert = require("node:assert/strict");
       await search.fill("");
       await page.locator('.project-routes a[href="#origin"]').click();
       await page.waitForSelector("article#origin");
-      await page.locator('.project-index a[href="#resumeranker"]').click();
+      await page.locator('.project-index a[href="#origin"]').click();
       await page.reload();
-      assert(await page.locator("#resumeranker").isVisible());
+      assert(await page.locator("#origin").isVisible());
       for (const s of await page.locator(".skills summary").all())
         await s.click();
       for (const a of await page.locator('a[href^="#"]').all())
