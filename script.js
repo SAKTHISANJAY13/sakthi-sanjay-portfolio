@@ -15,44 +15,6 @@ document.addEventListener("keydown", (event) => {
     menu.focus();
   }
 });
-const projects = [...document.querySelectorAll(".project")];
-const selectors = [...document.querySelectorAll(".project-index a")];
-function selectProject(hash) {
-  const selected = projects.find((project) => "#" + project.id === hash);
-  if (!selected) return;
-  projects.forEach((project, index) => {
-    project.hidden = project !== selected;
-    project.classList.toggle("show", !project.hidden);
-    if (project.hidden) selectors[index].removeAttribute("aria-current");
-    else selectors[index].setAttribute("aria-current", "true");
-  });
-}
-selectProject(
-  projects.some((p) => "#" + p.id === location.hash)
-    ? location.hash
-    : "#devcollab",
-);
-selectors.forEach((link) =>
-  link.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    event.preventDefault();
-    selectProject(link.hash);
-    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-  }),
-);
-window.addEventListener("hashchange", () => selectProject(location.hash));
-projects.forEach((project, i) => {
-  const buttons = [...project.querySelectorAll("[data-step]")];
-  buttons.forEach((button, j) =>
-    button.addEventListener("click", () => {
-      project.dataset.stage = String(j);
-      buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
-      project.querySelector(".annotation").textContent =
-        window.SITE_CONTENT.projects[i].stages[j][1];
-    }),
-  );
-});
 const navItems = [...nav.querySelectorAll("a")].map((link) => [
   link,
   document.querySelector(link.hash),

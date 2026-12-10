@@ -1,0 +1,14 @@
+{
+  "name": "sakthi-sanjay-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs && node bundle.cjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

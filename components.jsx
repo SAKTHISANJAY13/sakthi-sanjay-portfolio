@@ -1,0 +1,216 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+const content = window.SITE_CONTENT;
+const projects = content.projects;
+// Read the pre-rendered diagrams and icon URLs once. The static page is the
+// fallback and the single source for both hand-authored art and asset paths.
+const iconUrls = new Map(
+  [...document.querySelectorAll(".tech-grid li img")].map((img) => [
+    img.parentElement.textContent.trim(),
+    img.getAttribute("src"),
+  ]),
+);
+const diagramArt = projects.map(
+  (p) => document.querySelector("#" + p.id + " .diagram").innerHTML,
+);
+const groups = [...document.querySelectorAll(".skills details")].map((el) => ({
+  label: el.querySelector("summary").textContent,
+  names: [...el.querySelectorAll("li")].map((li) => li.textContent.trim()),
+}));
+
+function TechList({ names, className }) {
+  return (
+    <ul className={className}>
+      {names.map((name) => (
+        <li key={name}>
+          {iconUrls.has(name) && (
+            <img
+              width="24"
+              height="24"
+              loading="lazy"
+              alt=""
+              src={iconUrls.get(name)}
+            />
+          )}{" "}
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+function DiagramPlayer({ project, index, stage, setStage }) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      if (stage === project.stages.length - 1) setPlaying(false);
+      else setStage(stage + 1);
+    }, 2100);
+    return () => clearTimeout(timer);
+  }, [playing, stage, project, setStage]);
+  return (
+    <div className="plate">
+      <div className="plate-head mono">
+        <span>{project.diagram}</span>
+        <button
+          className="play"
+          aria-label={playing ? "Pause walkthrough" : "Play walkthrough"}
+          onClick={() => {
+            if (!playing) setStage(0);
+            setPlaying(!playing);
+          }}
+        >
+          {playing ? "Ⅱ Pause" : "▷ Play flow"}
+        </button>
+      </div>
+      <svg
+        className="diagram"
+        role="img"
+        aria-label={project.diagram}
+        viewBox="0 0 480 235"
+        dangerouslySetInnerHTML={{ __html: diagramArt[index] }}
+      />
+      <div className="stage-controls">
+        {project.stages.map(([label], j) => (
+          <button
+            key={label}
+            data-step={j}
+            aria-pressed={stage === j}
+            onClick={() => {
+              setPlaying(false);
+              setStage(j);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="annotation" aria-live="polite" key={stage}>
+        {project.stages[stage][1]}
+      </p>
+    </div>
+  );
+}
+function CaseStudy({ project: p, index }) {
+  const [stage, setStage] = useState(0);
+  return (
+    <article className={"project show p" + index} id={p.id} data-stage={stage}>
+      <DiagramPlayer
+        project={p}
+        index={index}
+        stage={stage}
+        setStage={setStage}
+      />
+      <div className="project-text">
+        <span className="mono">{p.field}</span>
+        <h3>{p.name}</h3>
+        <p>{p.lede}</p>
+        <TechList names={p.tags} className="tags" />
+        <details>
+          <summary>Engineering notes</summary>
+          <h4>The question</h4>
+          <p>{p.question}</p>
+          <h4>The implementation</h4>
+          <p>{p.design}</p>
+        </details>
+        <a
+          className="line-link"
+          href={p.repo || content.profile.links.resume}
+          download={p.repo ? undefined : true}
+        >
+          {p.repo ? "View repository ↗" : "Project in résumé ↓"}
+        </a>
+      </div>
+    </article>
+  );
+}
+const fromHash = () => projects.findIndex((p) => "#" + p.id === location.hash);
+function ProjectExplorer() {
+  const [index, setIndex] = useState(() => Math.max(0, fromHash()));
+  useEffect(() => {
+    function follow() {
+      const i = fromHash();
+      if (i >= 0) {
+        setIndex(i);
+        document.querySelector("#work").scrollIntoView();
+      }
+    }
+    addEventListener("hashchange", follow);
+    if (fromHash() >= 0) follow();
+    return () => removeEventListener("hashchange", follow);
+  }, []);
+  return (
+    <>
+      <div className="project-index">
+        {projects.map((p, i) => (
+          <a
+            key={p.id}
+            href={"#" + p.id}
+            aria-current={i === index ? "true" : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              if (location.hash !== "#" + p.id)
+                history.pushState(null, "", "#" + p.id);
+              setIndex(i);
+            }}
+          >
+            {p.name}
+          </a>
+        ))}
+      </div>
+      {projects.map((p, i) =>
+        i === index ? (
+          <CaseStudy key={p.id} project={p} index={i} />
+        ) : (
+          <span key={p.id} id={p.id} hidden />
+        ),
+      )}
+    </>
+  );
+}
+function StackFinder() {
+  const [query, setQuery] = useState("");
+  const filter = query.trim().toLowerCase();
+  const matches = groups
+    .map((g) => ({
+      ...g,
+      names: g.names.filter(
+        (n) =>
+          n.toLowerCase().includes(filter) ||
+          g.label.toLowerCase().includes(filter),
+      ),
+    }))
+    .filter((g) => g.names.length);
+  return (
+    <>
+      <label className="skill-search">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Find a technology or category"
+          aria-label="Find a technology or category"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      {matches.length === 0 && (
+        <p role="status">No matching technologies. Try another name.</p>
+      )}
+      {matches.map((g, i) => (
+        <details
+          key={g.label + Boolean(filter)}
+          open={Boolean(filter) || i < 3}
+        >
+          <summary>{g.label}</summary>
+          <TechList names={g.names} className="tech-grid" />
+        </details>
+      ))}
+    </>
+  );
+}
+createRoot(document.querySelector("#project-explorer")).render(
+  <ProjectExplorer />,
+);
+createRoot(document.querySelector(".skills")).render(<StackFinder />);

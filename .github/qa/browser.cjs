@@ -62,6 +62,21 @@ const assert = require("node:assert/strict");
           await panel.screenshot({ path: "/tmp/case.png" });
         await panel.locator("summary").click();
       }
+      const player = page.getByRole("button", { name: "Play walkthrough" });
+      await player.click();
+      await page.waitForFunction(
+        () => document.querySelector("#resumeranker").dataset.stage === "1",
+      );
+      await page.getByRole("button", { name: "Pause walkthrough" }).click();
+      const search = page.getByRole("searchbox");
+      await search.fill("redis");
+      assert.equal(await page.locator(".skills li").count(), 1);
+      await search.fill("not-a-listed-tool");
+      assert(await page.getByRole("status").isVisible());
+      await search.fill("");
+      await page.locator('.project-routes a[href="#origin"]').click();
+      await page.waitForSelector("article#origin");
+      await page.locator('.project-index a[href="#resumeranker"]').click();
       await page.reload();
       assert(await page.locator("#resumeranker").isVisible());
       for (const s of await page.locator(".skills summary").all())
