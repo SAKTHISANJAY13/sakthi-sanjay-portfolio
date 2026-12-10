@@ -46,7 +46,20 @@ const assert = require("node:assert/strict");
         );
         await page.locator(".menu").click();
       }
-      await page.locator('nav a[href="#work"]').click();
+      await page.locator('header nav a[href="#proofwork"]').click();
+      for (const stage of ["Evidence", "Discovery", "Submission"]) {
+        const button = page
+          .locator(".proof-controls")
+          .getByRole("button", { name: stage });
+        await button.click();
+        assert.equal(await button.getAttribute("aria-pressed"), "true");
+      }
+      if (width === 1440 || width === 390)
+        await page
+          .locator("#proofwork")
+          .screenshot({ path: "/tmp/preview-proof-" + width + ".png" });
+      if (width < 651) await page.locator(".menu").click();
+      await page.locator('header nav a[href="#work"]').click();
       for (const id of ["devcollab", "origin", "resumeranker"]) {
         await page.locator('.project-index a[href="#' + id + '"]').click();
         const panel = page.locator("#" + id);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ProofWorkPreview } from "./ProofWork.jsx";
 import { createRoot } from "react-dom/client";
 
 const content = window.SITE_CONTENT;
@@ -121,6 +122,11 @@ function CaseStudy({ project: p, index }) {
         >
           {p.repo ? "View repository ↗" : "Project in résumé ↓"}
         </a>
+        {p.demo && (
+          <a className="line-link demo-link" href={p.demo}>
+            Live demo ↗
+          </a>
+        )}
       </div>
     </article>
   );
@@ -142,7 +148,7 @@ function ProjectExplorer() {
   }, []);
   return (
     <>
-      <div className="project-index">
+      <div className="project-index project-routes wrap">
         {projects.map((p, i) => (
           <a
             key={p.id}
@@ -156,7 +162,11 @@ function ProjectExplorer() {
               setIndex(i);
             }}
           >
-            {p.name}
+            <span>
+              <small>{p.field}</small>
+              <strong>{p.name}</strong>
+            </span>
+            <b aria-hidden="true">↘</b>
           </a>
         ))}
       </div>
@@ -214,3 +224,7 @@ createRoot(document.querySelector("#project-explorer")).render(
   <ProjectExplorer />,
 );
 createRoot(document.querySelector(".skills")).render(<StackFinder />);
+
+createRoot(document.querySelector("#proof-study")).render(
+  <ProofWorkPreview project={content.featured} />,
+);

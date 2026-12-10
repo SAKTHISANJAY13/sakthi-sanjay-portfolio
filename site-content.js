@@ -21,6 +21,7 @@ window.SITE_CONTENT = {
   projects: [
     {
       name: "DevCollab",
+      demo: "https://devcollab-gold.vercel.app",
       category: "FULL-STACK PRODUCT",
       date: "2025 — 2026",
       lede: "A shared workspace for teams that want their tasks, live updates and engineering copilot in one place.",
@@ -193,3 +194,14 @@ window.SITE_CONTENT.projects.forEach((project, index) =>
     ][index],
   ),
 );
+
+window.SITE_CONTENT.featured = {
+  name: "ProofWork",
+  summary: "A skill verification platform where coding submissions become evidence employers can trace back to the work.",
+  tags: ["React", "Node.js", "Express", "MongoDB", "Redis"],
+  stages: [
+    {label:"Submission", title:"Versioned challenge", detail:"A student submits C++ against a specific challenge version. The submission enters a recoverable grading queue.", input:"Student submission", output:"Grading queue", symbol:"{ }"},
+    {label:"Evidence", title:"Traceable skill evidence", detail:"A worker grades the submission against hidden tests in a local sandbox. The result links the demonstrated skill to its source.", input:"Graded result", output:"Skill profile", symbol:"≡"},
+    {label:"Discovery", title:"Employer discovery", detail:"Approved employers search demonstrated skills, inspect evidence and compare shortlisted candidates.", input:"Verified skill", output:"Candidate shortlist", symbol:"⌕"}
+  ]
+};
