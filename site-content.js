@@ -172,14 +172,14 @@ var SITE_CONTENT = {
   ],
   signals: [
     {
-      title: "750+ solved",
+      count: 800,
       detail: "LeetCode · peak contest rating 1901",
       note: "Top 4.6% listed on resume",
       urlKey: "leetcode",
       link: "View LeetCode",
     },
     {
-      title: "2★ on CodeChef",
+      count: 2,
       detail: "Division 3 · peak rating 1462",
       urlKey: "codechef",
       link: "View CodeChef",

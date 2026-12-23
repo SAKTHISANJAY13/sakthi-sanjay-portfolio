@@ -66,7 +66,8 @@ const logo = fs.readFileSync("assets/favicon.svg", "utf8");
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sakthi Sanjay M — Software Engineer Portfolio</title><meta name="description" content="Explore Sakthi Sanjay’s engineering work in real-time collaboration, satellite image analysis and skill verification.">
 <link rel="canonical" href="https://sakthi-sanjay-portfolio.vercel.app/"><meta property="og:type" content="website"><meta property="og:title" content="Sakthi Sanjay M · Software Developer"><meta property="og:description" content="Selected engineering projects, background and contact."><meta property="og:image" content="https://sakthi-sanjay-portfolio.vercel.app/assets/social.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css"><script src="/site-content.js" defer></script><script src="/script.js" defer></script><script type="module" src="/assets/explorer.js"></script></head>
 
 <body>
@@ -112,7 +113,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
   .slice(0, 2)
   .map(
     (s, i) =>
-      `<a href="${links[s.urlKey]}"><span class="mono">${i ? "CodeChef" : "LeetCode"} ${arrow}</span><strong><span data-count="${i ? 2 : 750}">${i ? 2 : 750}</span>${i ? "★" : "+"}</strong><b>${i ? "Division 3" : "Problems solved"}</b><p>${esc(s.detail.split(" · ").pop())}</p></a>`,
+      `<a href="${links[s.urlKey]}"><span class="mono">${i ? "CodeChef" : "LeetCode"} ${arrow}</span><strong><span data-count="${s.count}">${s.count}</span>${i ? "★" : "+"}</strong><b>${i ? "Division 3" : "Problems solved"}</b><p>${esc(s.detail.split(" · ").pop())}</p></a>`,
   )
   .join("")}</div></div></section>
 <span id="about-details"></span><section class="tint" id="background"><div class="wrap section record"><div><p class="mono over">06 / Experience</p><h2>My journey<em>.</em></h2></div><div>${education.map((e) => `<div class="entry"><span class="mono">${esc(e.label)}</span><div><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p>${e.note ? `<small>${esc(e.note)}</small>` : ""}</div></div>`).join("")}<div class="entry"><span class="mono">Certifications</span><p>${esc(signals[2].detail)}<br>${esc(signals[2].note)}</p></div></div></div></section>

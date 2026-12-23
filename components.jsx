@@ -262,11 +262,11 @@ createRoot(document.querySelector("#project-explorer")).render(
 createRoot(document.querySelector(".skills")).render(<StackFinder />);
 
 function PalettePicker() {
-  const [palette, setPalette] = useState("Grape");
+  const [palette, setPalette] = useState("Cobalt");
   return (
     <div className="palette" role="group" aria-label="Choose a color palette">
-      <span>Light</span>
-      {["Grape", "Tangerine", "Lagoon"].map((name) => (
+      <span>Accent</span>
+      {["Cobalt", "Tangerine", "Lagoon"].map((name) => (
         <button
           type="button"
           key={name}
