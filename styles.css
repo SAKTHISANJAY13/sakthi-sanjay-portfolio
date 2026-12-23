@@ -307,7 +307,7 @@ nav a:hover:after {
 }
 .portrait {
   position: absolute;
-  width: min(51vw, 79svh);
+  width: min(46vw, 71svh);
   left: 72%;
   top: 55%;
   transform: translate(-50%, -50%) scale(var(--zoom, 1));
@@ -1147,7 +1147,7 @@ dialog.leaving {
     display: none;
   }
   .portrait {
-    width: min(95vw, 45svh);
+    width: min(86vw, 40.5svh);
     top: 30%;
     left: 50%;
     mask-image: linear-gradient(black 57%, transparent 89%);
@@ -1252,7 +1252,7 @@ dialog.leaving {
     font-size: 8vh;
   }
   .portrait {
-    width: 47vw;
+    width: 42.5vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {
