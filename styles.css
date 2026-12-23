@@ -312,7 +312,7 @@ nav a:hover:after {
   top: 55%;
   transform: translate(-50%, -50%) scale(var(--zoom, 1));
   pointer-events: none;
-  mask-image: linear-gradient(black 59%, transparent 96%);
+  mask-image: linear-gradient(black 76%, transparent 100%);
 }
 .exposure {
   position: relative;
@@ -341,7 +341,7 @@ nav a:hover:after {
 }
 .hero:after {
   content: "";
-  background: linear-gradient(transparent 64%, var(--paper) 99%);
+  background: linear-gradient(transparent 75%, var(--paper) 99%);
   z-index: 1;
 }
 .wave {
@@ -1150,7 +1150,7 @@ dialog.leaving {
     width: min(86vw, 40.5svh);
     top: 30%;
     left: 50%;
-    mask-image: linear-gradient(black 57%, transparent 89%);
+    mask-image: linear-gradient(black 73%, transparent 98%);
   }
   .halo {
     width: min(78vw, 42svh);
@@ -1166,7 +1166,7 @@ dialog.leaving {
   }
   .hero:after {
     background: linear-gradient(
-      transparent 34%,
+      transparent 40%,
       #fcfbf780 52%,
       var(--paper) 82%
     );
