@@ -20,6 +20,7 @@ export function ProofWorkPreview({ project }) {
       </div>
       <div
         className="proof-controls"
+        role="group"
         aria-label="Explore the ProofWork workflow"
       >
         {project.stages.map(({ label }, i) => (

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ProofWorkPreview } from "./ProofWork.jsx";
 import { createRoot } from "react-dom/client";
 
-const content = window.SITE_CONTENT;
+const content = SITE_CONTENT;
 const projects = content.projects;
 // Read the pre-rendered diagrams and icon URLs once. The static page is the
 // fallback and the single source for both hand-authored art and asset paths.
@@ -72,7 +72,11 @@ function DiagramPlayer({ project, index, stage, setStage }) {
         viewBox="0 0 480 235"
         dangerouslySetInnerHTML={{ __html: diagramArt[index] }}
       />
-      <div className="stage-controls">
+      <div
+        className="stage-controls"
+        role="group"
+        aria-label="Inspect diagram stages"
+      >
         {project.stages.map(([label], j) => (
           <button
             key={label}
@@ -125,7 +129,7 @@ function CaseStudy({ project: p, index }) {
           download={p.repo ? undefined : true}
         >
           {p.id === "proofwork"
-            ? "GitHub · access required ↗"
+            ? "View repository ↗"
             : p.repo
               ? "View repository ↗"
               : "Project in résumé ↓"}
@@ -164,7 +168,7 @@ function ProjectExplorer() {
   }, []);
   return (
     <>
-      <div className="project-index project-routes wrap">
+      <div className="project-index project-routes">
         {projects.map((p, i) => (
           <a
             key={p.id}
@@ -197,9 +201,11 @@ function ProjectExplorer() {
   );
 }
 function StackFinder() {
+  const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const filter = query.trim().toLowerCase();
   const matches = groups
+    .filter((g) => category === "All" || category === g.label)
     .map((g) => ({
       ...g,
       names: g.names.filter(
@@ -211,6 +217,20 @@ function StackFinder() {
     .filter((g) => g.names.length);
   return (
     <>
+      <div className="filters">
+        {["All", ...groups.map((g) => g.label)].map((name) => (
+          <button
+            key={name}
+            aria-pressed={category === name}
+            onClick={() => {
+              setCategory(name);
+              setQuery("");
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <label className="skill-search">
         <span aria-hidden="true">⌕</span>
         <input
@@ -218,17 +238,17 @@ function StackFinder() {
           placeholder="Find a technology or category"
           aria-label="Find a technology or category"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setCategory("All");
+          }}
         />
       </label>
       {matches.length === 0 && (
         <p role="status">No matching technologies. Try another name.</p>
       )}
-      {matches.map((g, i) => (
-        <details
-          key={g.label + Boolean(filter)}
-          open={Boolean(filter) || i < 3}
-        >
+      {matches.map((g) => (
+        <details key={g.label + Boolean(filter)} open>
           <summary>{g.label}</summary>
           <TechList names={g.names} className="tech-grid" />
         </details>
@@ -245,7 +265,7 @@ function PalettePicker() {
   const [palette, setPalette] = useState("Grape");
   return (
     <div className="palette" role="group" aria-label="Choose a color palette">
-      <span>Remix colors</span>
+      <span>Light</span>
       {["Grape", "Tangerine", "Lagoon"].map((name) => (
         <button
           type="button"

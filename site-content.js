@@ -1,5 +1,5 @@
 // Portfolio content and project workflows.
-window.SITE_CONTENT = {
+var SITE_CONTENT = {
   profile: {
     name: "Sakthi Sanjay M",
     shortName: "Sakthi",

@@ -20,7 +20,7 @@ const assert = require("node:assert/strict");
       assert.equal(
         await page
           .locator("h1")
-          .innerText()
+          .textContent()
           .then((t) => t.replace(/\s/g, "")),
         "SakthiSanjay.",
       );
@@ -35,9 +35,10 @@ const assert = require("node:assert/strict");
         ),
         "page width " + width,
       );
-      if (width === 1440 || width === 390)
+      await page.locator("#opening").waitFor({ state: "hidden" });
+      if (width >= 320)
         await page.screenshot({ path: "/tmp/preview-" + width + ".png" });
-      if (width < 651) {
+      if (width <= 850) {
         await page.locator(".menu").click();
         await page.keyboard.press("Escape");
         assert.equal(
@@ -86,6 +87,11 @@ const assert = require("node:assert/strict");
         () => document.querySelector("#origin").dataset.stage === "1",
       );
       await page.getByRole("button", { name: "Pause walkthrough" }).click();
+      await page
+        .getByRole("button", { name: "Databases", exact: true })
+        .click();
+      assert.equal(await page.locator(".skills li").count(), 4);
+      await page.getByRole("button", { name: "All", exact: true }).click();
       const search = page.getByRole("searchbox");
       await search.fill("redis");
       assert.equal(await page.locator(".skills li").count(), 1);

@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#212320"/><text x="6" y="45" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="43" fill="#f5f2e9">ss</text><circle cx="51" cy="42" r="4" fill="#ff785b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 36" width="56" height="32" aria-hidden="true">
+<path fill="white" d="M35 2H13L2 13l6 7h13l-6 6H5l-5 7h19l12-12-6-7H12l5-5h11zm26 0H39L28 13l6 7h13l-6 6H31l-7 7h21l12-12-6-7H38l5-5h11z"/>
+<circle cx="58" cy="29" r="4" fill="#ac92ff"/></svg>
