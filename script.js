@@ -667,7 +667,7 @@ function endTour() {
   schedule();
 }
 function nextStop() {
-  if (stopIndex < 0) return;
+  if (tour.hidden) return;
   if (++stopIndex === stops.length) {
     endTour();
     return;

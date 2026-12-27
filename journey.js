@@ -149,7 +149,7 @@ export function animateByte({ guide, bot, home, motion }) {
   gsap.matchMedia().add("(prefers-reduced-motion:no-preference)", () => {
     if (scrollY < 20 && !location.hash)
       gsap.from(home.querySelector(".head"), {
-        motionPath: { path: "M160,-170 C210,80 -50,70 0,0" },
+        motionPath: { path: "M0,0 C-50,70 210,80 160,-170" },
         scale: 0.36,
         opacity: 0,
         duration: 1.15,
