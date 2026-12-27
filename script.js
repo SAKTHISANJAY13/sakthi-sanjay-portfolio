@@ -1,6 +1,6 @@
 const select = (selector) => document.querySelector(selector);
 const motion = matchMedia("(prefers-reduced-motion:no-preference)");
-const hero = select(".hero");
+
 const menu = select(".menu");
 function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
@@ -21,33 +21,145 @@ const links = [...document.querySelectorAll("nav a")];
 const chapters = links.map((link) => select(link.getAttribute("href")));
 const progress = select(".progress");
 const bot = select(".byte");
+const home = select(".byte-home");
+const guide = select(".guide");
+const speech = select(".speech");
+const compact = matchMedia("(max-width:1050px)");
 let active = -1;
-function track() {
-  document.body.classList.remove("tracking");
-  const chapter = chapters.findLastIndex(
-    (el) => el.getBoundingClientRect().top <= innerHeight * 0.42,
+let speechTimer;
+let docked = false;
+let centerX = 0;
+let centerY = 0;
+let pointer = null;
+
+function dismiss() {
+  clearTimeout(speechTimer);
+  speech.classList.remove("speaking");
+}
+document.addEventListener("pointerdown", dismiss);
+document.addEventListener("keydown", dismiss);
+function speak() {
+  clearTimeout(speechTimer);
+  speech.textContent = SITE_CONTENT.guide[chapters[active].id];
+  speech.classList.add("speaking");
+  speechTimer = setTimeout(() => speech.classList.remove("speaking"), 6000);
+}
+
+function look() {
+  const dx = pointer && motion.matches ? pointer.x - centerX : 0;
+  const dy = pointer && motion.matches ? pointer.y - centerY : 0;
+  const range = docked ? 5 : Math.min(44, innerWidth * 0.04);
+  const horizontal = Math.tanh(dx / 300);
+  const vertical = Math.tanh(dy / 250);
+  bot.style.transform =
+    "perspective(900px) translate(" +
+    horizontal * range +
+    "px," +
+    vertical * range * 0.65 +
+    "px) rotateY(" +
+    horizontal * 26 +
+    "deg) rotateX(" +
+    vertical * -20 +
+    "deg) rotate(" +
+    (-5 + horizontal * 7) +
+    "deg)";
+}
+
+function positionGuide(bounds, progress) {
+  // Interpolate from the reserved hero space into the margin or mobile header.
+  const avatar = select(".portrait").getBoundingClientRect();
+  const endSize = compact.matches
+    ? avatar.width
+    : Math.min(80, innerWidth * 0.063);
+  const endX = compact.matches
+    ? avatar.left + avatar.width / 2
+    : innerWidth * 0.96;
+  const endY = compact.matches
+    ? select(".bar").offsetHeight / 2
+    : innerHeight * (0.27 + 0.48 * progress);
+  const travel = Math.max(
+    0,
+    Math.min(
+      1,
+      scrollY / Math.max(1, bounds.top + scrollY + bounds.height * 0.25),
+    ),
   );
+  const t = motion.matches
+    ? travel * travel * (3 - 2 * travel)
+    : Number(travel >= 0.75);
+  const size = bounds.width + (endSize - bounds.width) * t;
+  centerX = (bounds.left + bounds.width / 2) * (1 - t) + endX * t;
+  centerY = (bounds.top + bounds.height / 2) * (1 - t) + endY * t;
+  guide.style.transform =
+    "translate3d(" +
+    (centerX - size / 2) +
+    "px," +
+    (centerY - size / 2) +
+    "px,0)";
+  guide.style.width = size + "px";
+  guide.classList.toggle("flying", t > 0 && t < 1);
+  select(".companion").style.setProperty("--presence", String(1 - t));
+  docked = t === 1;
+  guide.classList.toggle("docked", docked);
+  document.body.classList.toggle("guiding", docked);
+  bot.setAttribute(
+    "aria-label",
+    docked
+      ? "Replay Byte’s section introduction"
+      : "Ask Byte for a portfolio tip",
+  );
+  look();
+}
+
+function track() {
+  const distance = Math.max(
+    1,
+    document.documentElement.scrollHeight - innerHeight,
+  );
+  const fraction = Math.min(1, Math.max(0, scrollY / distance));
+  const chapter =
+    fraction >= 0.999
+      ? chapters.length - 1
+      : Math.max(
+          0,
+          chapters.findLastIndex(
+            (el) => el.getBoundingClientRect().top <= innerHeight * 0.42,
+          ),
+        );
+  positionGuide(home.getBoundingClientRect(), fraction);
   if (active !== chapter) {
     active = chapter;
     links.forEach((link, i) => {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
+    dismiss();
+    if (active > 0) speechTimer = setTimeout(speak, 160);
   }
   select("header").classList.toggle("scrolled", scrollY > 40);
-  progress.style.transform =
-    "scaleX(" +
-    scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) +
-    ")";
-  if (scrollY < hero.offsetHeight) {
-    bot.style.setProperty(
-      "--lift",
-      motion.matches ? Math.min(scrollY * 0.1, 50) + "px" : "0px",
-    );
-  }
+  progress.style.transform = "scaleX(" + fraction + ")";
 }
-addEventListener("scroll", track, { passive: true });
-addEventListener("resize", track);
+let frame = 0;
+function schedule() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    track();
+  });
+}
+addEventListener(
+  "scroll",
+  () => {
+    document.body.classList.remove("tracking");
+    schedule();
+  },
+  { passive: true },
+);
+addEventListener("resize", schedule);
+motion.onchange = schedule;
+const layoutObserver = new ResizeObserver(schedule);
+layoutObserver.observe(document.body);
+layoutObserver.observe(home);
 track();
 const observer = new IntersectionObserver(
   (entries) => {
@@ -99,8 +211,11 @@ const tips = [
 ];
 let tipIndex = 0;
 bot.onclick = () => {
-  select("#tip").textContent = tips[tipIndex];
-  tipIndex = (tipIndex + 1) % tips.length;
+  if (docked) speak();
+  else {
+    select("#tip").textContent = tips[tipIndex];
+    tipIndex = (tipIndex + 1) % tips.length;
+  }
   if (motion.matches)
     bot.animate(
       [
@@ -175,12 +290,13 @@ addEventListener(
       );
       magnet.classList.add("magnet");
     }
-    if (scrollY < hero.offsetHeight) {
-      hero.style.setProperty("--x", (x / innerWidth - 0.5) * 32 + "deg");
-      hero.style.setProperty("--y", (y / innerHeight - 0.5) * -20 + "deg");
-    }
+    pointer = { x, y };
+    look();
   },
   { passive: true },
 );
-document.documentElement.onpointerleave = () =>
+document.documentElement.onpointerleave = () => {
   document.body.classList.remove("tracking");
+  pointer = null;
+  look();
+};

@@ -352,11 +352,15 @@ nav a[aria-current] {
 }
 .companion {
   position: relative;
-  isolation: isolate;
+
   text-align: center;
   display: grid;
   place-items: center;
-  perspective: 1100px;
+}
+.companion:before,
+.companion:after,
+#tip {
+  opacity: var(--presence, 1);
 }
 .companion:before {
   content: "";
@@ -378,12 +382,76 @@ nav a[aria-current] {
   background: #0c143139;
   z-index: -1;
 }
-.byte {
+.byte-home {
   width: 78%;
   max-width: 475px;
-  transform: translateY(calc(-1 * var(--lift, 0px))) rotateX(var(--y, 0deg))
-    rotateY(var(--x, 0deg)) rotate(-7deg);
-  transition: transform 0.7s ease-out;
+  aspect-ratio: 1;
+}
+.guide {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.guide.docked {
+  z-index: 11;
+}
+main[inert] .guide {
+  visibility: hidden;
+}
+.byte {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  transition: transform 0.42s cubic-bezier(0.18, 0.78, 0.25, 1);
+}
+.flying .byte {
+  pointer-events: none;
+}
+.docked .byte {
+  filter: drop-shadow(0 6px 5px #12234a24);
+}
+.speech {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  width: 240px;
+  padding: 15px 18px;
+  border-radius: 19px 19px 3px 19px;
+  background: #17191f;
+  color: white;
+  box-shadow: 0 10px 30px #0c143122;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  transform: translate(8px, -80%) scale(0.95);
+  transition:
+    opacity 0.22s,
+    transform 0.33s;
+}
+.docked .speaking {
+  opacity: 1;
+  transform: translate(0, -80%);
+}
+@media (max-width: 1050px) {
+  .guiding .portrait {
+    opacity: 0;
+  }
+  .speech {
+    left: 0;
+    right: auto;
+    top: calc(100% + 18px);
+    width: min(275px, 86vw);
+    border-radius: 3px 18px 18px;
+    transform: translateY(-6px);
+  }
+  .docked .speaking {
+    transform: none;
+  }
 }
 .byte img {
   display: block;
@@ -1105,7 +1173,7 @@ footer {
     padding-top: 68px;
     min-height: min(100svh, 840px);
   }
-  .byte {
+  .byte-home {
     width: 91%;
   }
   .actions {
@@ -1152,7 +1220,7 @@ footer {
     order: -1;
     width: 100%;
   }
-  .byte {
+  .byte-home {
     width: clamp(144px, 23svh, 230px);
   }
   #tip {

@@ -37,6 +37,19 @@ const assert = require("node:assert/strict");
       );
       await page.locator(".byte img").evaluate((img) => img.decode());
       await page.evaluate(() => document.fonts.ready);
+      if (width === 768) {
+        await page.mouse.move(50, 180);
+        await page.waitForFunction(() =>
+          document.querySelector(".byte").style.transform.includes("rotateY(-"),
+        );
+        await page.mouse.move(767, 400);
+        await page.waitForFunction(
+          () =>
+            !document
+              .querySelector(".byte")
+              .style.transform.includes("rotateY(-"),
+        );
+      }
       if (width >= 320)
         await page.screenshot({ path: "/tmp/preview-" + width + ".png" });
       {
@@ -49,6 +62,15 @@ const assert = require("node:assert/strict");
         await page.locator("#cmd").fill("open work");
         await page.locator("#cmd").press("Enter");
         await page.waitForURL("**/#work");
+        await page
+          .locator(".guide.docked .speaking")
+          .waitFor({ state: "attached", timeout: 5000 });
+        await page.waitForFunction(
+          () =>
+            getComputedStyle(document.querySelector(".speech")).opacity === "1",
+        );
+        assert.match(await page.locator(".speech").textContent(), /ProofWork/);
+        await page.screenshot({ path: "/tmp/preview-tour-" + width + ".png" });
         await page.locator(".menu").click();
         await page.keyboard.press("Escape");
         assert.equal(
@@ -123,6 +145,40 @@ const assert = require("node:assert/strict");
       const resume = await page.request.get("/assets/sakthi-sanjay-resume.pdf");
       assert.equal(resume.status(), 200);
       assert.equal((await resume.body()).subarray(0, 4).toString(), "%PDF");
+      for (const id of [
+        "about",
+        "toolkit",
+        "practice",
+        "background",
+        "contact",
+        "top",
+      ]) {
+        await page
+          .locator("#" + id)
+          .evaluate((section) =>
+            section.scrollIntoView({ behavior: "instant" }),
+          );
+        await page
+          .locator('nav a[href="#' + id + '"][aria-current]')
+          .waitFor({ state: "attached", timeout: 4000 });
+        if (id === "top") break;
+        await page.waitForFunction(
+          (key) =>
+            document.querySelector(".speech").textContent ===
+            window.SITE_CONTENT.guide[key],
+          id,
+          { timeout: 3000 },
+        );
+        const rect = await page.locator(".guide").boundingBox();
+        assert(
+          rect.x >= 0 &&
+            rect.x + rect.width <= width &&
+            rect.y >= 0 &&
+            rect.y + rect.height <= 900,
+          id,
+        );
+      }
+      await page.locator(".guide:not(.docked)").waitFor();
       assert.equal(errors.length, 0, errors.join("\n"));
       console.log(width + "px OK");
       await page.close();
