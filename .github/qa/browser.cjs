@@ -4,7 +4,10 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({
     channel: "chrome",
     headless: true,
-    args: ["--disable-dev-shm-usage"],
+    args: [
+      "--disable-dev-shm-usage",
+      "--autoplay-policy=no-user-gesture-required",
+    ],
     timeout: 15000,
   });
   try {
@@ -16,23 +19,18 @@ const assert = require("node:assert/strict");
       });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      // CI has no installed voices. Exercise the speech event lifecycle independently of the host OS.
-      await page.addInitScript(() => {
-        Object.defineProperty(window, "speechSynthesis", {
-          value: {
-            speak(line) {
-              if (this.line) throw Error("Two lines queued at once");
-              this.line = line;
-              line.onstart();
-            },
-            cancel() {
-              const previous = this.line;
-              this.line = null;
-              setTimeout(() => previous?.onerror(), 25);
-            },
-          },
+      if (width === 320)
+        await page.addInitScript(() => {
+          if (sessionStorage.getItem("testedBlock")) return;
+          sessionStorage.setItem("testedBlock", "yes");
+          const play = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.play = function () {
+            HTMLMediaElement.prototype.play = play;
+            return Promise.reject(
+              new DOMException("Gesture required", "NotAllowedError"),
+            );
+          };
         });
-      });
       await page.goto(process.argv[2] || "http://127.0.0.1:4185");
       assert.equal(
         await page
@@ -81,20 +79,32 @@ const assert = require("node:assert/strict");
         await page.screenshot({ path: "/tmp/preview-" + width + ".png" });
       {
         const voice = page.locator(".voice");
-        assert.equal(await voice.getAttribute("aria-pressed"), "false");
-        await voice.click();
-        await page.locator(".byte.talking").waitFor({ timeout: 2500 });
-        assert.equal(
-          await page.evaluate(() => speechSynthesis.line.text),
-          await page.locator("#tip").textContent(),
+
+        if (width === 320) {
+          await page.locator('.voice[aria-pressed="false"]').waitFor();
+          await voice.click();
+        }
+        await page.locator(".byte.talking").waitFor({ timeout: 3500 });
+        assert.equal(await voice.getAttribute("aria-pressed"), "true");
+        assert.match(
+          await page.locator("audio").evaluate((a) => a.currentSrc),
+          /top\.mp3$/,
         );
         await page.locator(".byte").click();
+        await page.waitForFunction(
+          () =>
+            document.querySelector("audio").currentSrc.endsWith("/tip0.mp3") &&
+            !document.querySelector("audio").paused,
+        );
         assert.equal(
           await page.locator(".byte").getAttribute("data-mood"),
           "curious",
         );
         await voice.click();
-        assert.equal(await page.evaluate(() => speechSynthesis.line), null);
+        assert.equal(
+          await page.locator("audio").evaluate((a) => a.paused),
+          true,
+        );
         assert.equal(await page.locator(".talking").count(), 0);
         await page.locator("#cmd").fill("help");
         await page.locator("#cmd").press("Enter");
@@ -188,6 +198,10 @@ const assert = require("node:assert/strict");
       const resume = await page.request.get("/assets/sakthi-sanjay-resume.pdf");
       assert.equal(resume.status(), 200);
       assert.equal((await resume.body()).subarray(0, 4).toString(), "%PDF");
+      assert.equal(
+        await page.locator(".voice").getAttribute("aria-pressed"),
+        "false",
+      );
       await page.locator(".voice").click();
       for (const id of [
         "about",
@@ -215,8 +229,10 @@ const assert = require("node:assert/strict");
         );
         await page.waitForFunction(
           (key) =>
-            window.speechSynthesis.line?.text ===
-            window.SITE_CONTENT.guide[key],
+            !document.querySelector("audio").paused &&
+            document
+              .querySelector("audio")
+              .currentSrc.endsWith("/" + key + ".mp3"),
           id,
           { timeout: 3000 },
         );

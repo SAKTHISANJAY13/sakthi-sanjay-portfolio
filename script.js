@@ -35,7 +35,9 @@ let centerY = 0;
 let pointer = null;
 
 const voice = select(".voice");
-const synth = window.speechSynthesis;
+const player = new Audio();
+player.preload = "none";
+document.body.append(player);
 const tip = select("#tip");
 const moods = [
   "friendly",
@@ -46,69 +48,66 @@ const moods = [
   "happy",
   "happy",
 ];
-let currentLine;
-let enabled = false;
+
+let generation = 0;
+let enabled = true;
+let blocked = false;
+let pending = false;
+try {
+  enabled = localStorage.getItem("byte-muted") !== "yes";
+} catch {
+  /* Preferences are optional in private browsing. */
+}
 
 function stopVoice() {
-  if (!currentLine) return;
-  currentLine = null;
+  generation++;
+  pending = false;
+  player.pause();
   bot.classList.remove("talking");
-  synth.cancel();
 }
-function setVoice(on) {
-  enabled = on;
+function updateVoice() {
+  const on = enabled && !blocked;
   voice.setAttribute("aria-pressed", String(on));
-  voice.title = on ? "Mute Byte’s voice" : "Enable Byte’s voice";
+  voice.title = on ? "Mute Byte’s voice" : "Hear Byte’s voice";
   voice.setAttribute("aria-label", voice.title);
-  voice.querySelector("span").textContent = on ? "Voice on" : "Voice off";
-  if (!on) stopVoice();
+  voice.querySelector("span").textContent = on ? "Mute Byte" : "Hear Byte";
 }
-function unavailable() {
-  setVoice(false);
-  const message = "Voice unavailable on this device. Byte will use captions.";
-  if (docked) {
-    speech.textContent = message;
-    speech.classList.add("speaking");
-    clearTimeout(speechTimer);
-    speechTimer = setTimeout(dismiss, 5000);
-  } else tip.textContent = message;
-}
-function say(text) {
+updateVoice();
+player.onended = player.onpause = () => {
+  if (player.paused) bot.classList.remove("talking");
+};
+async function say(id) {
   stopVoice();
-  if (!enabled || document.hidden) return;
-  if (!synth || !window.SpeechSynthesisUtterance) {
-    unavailable();
+  if (!enabled || blocked) return;
+  if (document.hidden) {
+    pending = true;
     return;
   }
-  const line = new SpeechSynthesisUtterance(text);
-  line.lang = "en-IN";
-  line.pitch = 1.15;
-  line.rate = 1;
-  currentLine = line;
-  line.onstart = () => {
-    if (currentLine === line) bot.classList.add("talking");
-  };
-  line.onend = () => {
-    if (currentLine !== line) return;
-    currentLine = null;
-    bot.classList.remove("talking");
-  };
-  line.onerror = () => {
-    if (currentLine === line) unavailable();
-  };
-  synth.speak(line);
+  const ticket = generation;
+  player.src = "assets/voice/" + id + ".mp3";
+  try {
+    await player.play();
+    if (ticket === generation && !player.paused) bot.classList.add("talking");
+  } catch {
+    if (ticket !== generation) return;
+    // A browser playback restriction is temporary. Only explicit mute is stored.
+    blocked = true;
+    updateVoice();
+  }
 }
 function dismiss() {
   clearTimeout(speechTimer);
   speech.classList.remove("speaking");
   stopVoice();
 }
-document.addEventListener("pointerdown", dismiss);
+document.addEventListener("click", dismiss, true);
 document.addEventListener("keydown", (event) => {
   if (["Escape", "Enter", " "].includes(event.key)) dismiss();
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) dismiss();
+  if (document.hidden) {
+    if (!pending) dismiss();
+  } else if (pending) speak();
 });
 window.addEventListener("pagehide", dismiss);
 function speak() {
@@ -121,10 +120,18 @@ function speak() {
     speech.classList.add("speaking");
     speechTimer = setTimeout(() => speech.classList.remove("speaking"), 6500);
   }
-  say(text);
+  say(chapters[active].id);
 }
 voice.onclick = () => {
-  setVoice(!enabled);
+  enabled = blocked || !enabled;
+  blocked = false;
+  try {
+    localStorage.setItem("byte-muted", enabled ? "no" : "yes");
+  } catch {
+    /* Session only. */
+  }
+  updateVoice();
+  if (!enabled) stopVoice();
   if (enabled) speak();
 };
 
@@ -289,19 +296,23 @@ const shell = select(".shell");
 const field = select("#cmd");
 const response = select(".response");
 const tips = [
-  "Type origin for a satellite walkthrough.",
-  "Try coding for my contest ratings.",
-  "Type proofwork to follow a submission.",
-  "Try skills to search my stack.",
-  "Type help to see all commands.",
+  "Type origin to see how satellites help spot oil spills.",
+  "Try coding to see his contest ratings.",
+  "Type ProofWork to follow a submission.",
+  "Try skills to explore his toolkit.",
+  "Type help to see what you can do here.",
 ];
 let tipIndex = 0;
 bot.onclick = () => {
-  if (docked) speak();
+  if (blocked) {
+    blocked = false;
+    updateVoice();
+    speak();
+  } else if (docked) speak();
   else {
     bot.dataset.mood = ["curious", "happy", "focused"][tipIndex % 3];
     tip.textContent = tips[tipIndex];
-    say(tips[tipIndex]);
+    say("tip" + tipIndex);
     tipIndex = (tipIndex + 1) % tips.length;
   }
   if (motion.matches)

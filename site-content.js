@@ -1,13 +1,15 @@
 // Portfolio content and project workflows.
 var SITE_CONTENT = {
   guide: {
-    top: "I’m Byte. Tap me for a tip, or type help in the terminal.",
-    work: "Start with ProofWork, then try the project arrows.",
-    about: "Here’s what sparks Sakthi’s project ideas.",
-    toolkit: "Search Sakthi’s stack or pick a category.",
-    practice: "Explore Sakthi’s LeetCode and CodeChef profiles.",
-    background: "From college to hackathons, here’s Sakthi’s path.",
-    contact: "Want to build together? Find Sakthi on LinkedIn.",
+    top: "Hey, I’m Byte! Welcome to Sakthi’s portfolio. Let me show you around.",
+    work: "I’d start with ProofWork. You can follow a solution from code to a skill profile.",
+    about:
+      "Curious how Sakthi picks his projects? Here’s what gets him thinking.",
+    toolkit: "Looking for a particular tool? Try searching the stack.",
+    practice:
+      "Over eight hundred problems solved! Take a look at his coding profiles.",
+    background: "Here’s a little of his story, from college to hackathons.",
+    contact: "Got an idea? Say hi to Sakthi on LinkedIn.",
   },
   profile: {
     name: "Sakthi Sanjay M",
