@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ProofWorkPreview } from "./ProofWork.jsx";
 import { createRoot } from "react-dom/client";
 
@@ -153,6 +153,7 @@ function CaseStudy({ project: p, index }) {
 }
 const fromHash = () => projects.findIndex((p) => "#" + p.id === location.hash);
 function ProjectExplorer() {
+  const start = useRef(null);
   const [index, setIndex] = useState(() => Math.max(0, fromHash()));
   useEffect(() => {
     function follow() {
@@ -166,8 +167,38 @@ function ProjectExplorer() {
     if (fromHash() >= 0) follow();
     return () => removeEventListener("hashchange", follow);
   }, []);
+  function show(i) {
+    const next = (i + projects.length) % projects.length;
+    const hash = "#" + projects[next].id;
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    setIndex(next);
+  }
   return (
-    <>
+    <div
+      className="carousel"
+      onTouchStart={(e) => {
+        start.current = e.touches[0];
+      }}
+      onTouchEnd={(e) => {
+        if (!start.current) return;
+        const dx = e.changedTouches[0].clientX - start.current.clientX;
+        const dy = e.changedTouches[0].clientY - start.current.clientY;
+        start.current = null;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy))
+          show(index + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <div className="stepper">
+        <span aria-live="polite">
+          {index + 1} / {projects.length}
+        </span>
+        <button aria-label="Previous project" onClick={() => show(index - 1)}>
+          ←
+        </button>
+        <button aria-label="Next project" onClick={() => show(index + 1)}>
+          →
+        </button>
+      </div>
       <div className="project-index project-routes">
         {projects.map((p, i) => (
           <a
@@ -177,9 +208,7 @@ function ProjectExplorer() {
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
               e.preventDefault();
-              if (location.hash !== "#" + p.id)
-                history.pushState(null, "", "#" + p.id);
-              setIndex(i);
+              show(i);
             }}
           >
             <span>
@@ -197,7 +226,7 @@ function ProjectExplorer() {
           <span key={p.id} id={p.id} hidden />
         ),
       )}
-    </>
+    </div>
   );
 }
 function StackFinder() {

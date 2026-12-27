@@ -3,8 +3,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const context = {};
 vm.runInNewContext(fs.readFileSync("site-content.js", "utf8"), context);
-const { profile, projects, education, skills, signals } =
-  context.SITE_CONTENT;
+const { profile, projects, education, skills, signals } = context.SITE_CONTENT;
 const esc = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
@@ -15,8 +14,8 @@ const { links } = profile;
 
 const nav = [
   ["top", "Home"],
-  ["about", "About"],
   ["work", "Work"],
+  ["about", "About"],
   ["toolkit", "Stack"],
   ["practice", "Coding"],
   ["background", "Experience"],
@@ -62,7 +61,7 @@ function projectPanel(p, i) {
     <details><summary>Engineering notes</summary><h4>The question</h4><p>${esc(p.question)}</p><h4>The implementation</h4><p>${esc(p.design)}</p></details>
     ${p.repo ? `<a class="line-link" href="${esc(p.repo)}">View repository ${arrow}</a>` : `<a class="line-link" href="${links.resume}" download>Project in résumé ↓</a>`}</div></article>`;
 }
-const logo = fs.readFileSync("assets/favicon.svg", "utf8");
+
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sakthi Sanjay M — Software Engineer Portfolio</title><meta name="description" content="Explore Sakthi Sanjay’s engineering work in real-time collaboration, satellite image analysis and skill verification.">
 <link rel="canonical" href="https://sakthi-sanjay-portfolio.vercel.app/"><meta property="og:type" content="website"><meta property="og:title" content="Sakthi Sanjay M · Software Developer"><meta property="og:description" content="Selected engineering projects, background and contact."><meta property="og:image" content="https://sakthi-sanjay-portfolio.vercel.app/assets/social.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -71,36 +70,42 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css"><script src="/site-content.js" defer></script><script src="/script.js" defer></script><script type="module" src="/assets/explorer.js"></script></head>
 
 <body>
-<dialog id="opening" aria-label="Introduction">${logo}<strong>Sakthi Sanjay</strong><button type="button">Skip intro ↗</button></dialog>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">
-<a class="brand" href="#top" aria-label="Sakthi Sanjay, home">${logo}</a>
+<a class="brand" href="#top" aria-label="Sakthi Sanjay, home"><span class="portrait"><span class="exposure"><img src="/assets/portrait.webp" width="800" height="1000" alt=""></span></span><span>${esc(profile.name)}</span></a>
 <button type="button" class="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
 <nav id="navigation" aria-label="Portfolio">${nav.map(([id, t], i) => `<a style="--i:${i}" href="#${id}">${t}</a>`).join("")}</nav>
 <a class="resume" href="${links.resume}" download>Résumé <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M4 15v6h16v-6"/></svg></a>
 </div><i class="progress"></i></header>
 <main id="main">
 <section id="top" class="hero">
-<div class="sky" aria-hidden="true"><canvas></canvas><div class="halo"><i></i></div></div>
-<div class="wrap hero-type">
-<p class="mono over">Chennai, India</p>
-<h1><span>Sakthi</span> <span>Sanjay<em>.</em></span></h1>
-<p class="role">Software Engineer <i></i> Full-Stack Developer</p>
-<div class="actions"><a class="solid" href="#work">Explore work <span>↘</span></a><a class="line-link" href="#contact">Get in touch ${arrow}</a></div>
+<div class="wrap stage">
+<div class="hero-type">
+<h1>Hey, I’m Sakthi.<br><span>I build <em>software.</em></span></h1>
+<p class="lead">I’m a full-stack developer in Chennai. I build real-time workspaces, tools for hiring and systems that read satellite imagery.</p>
+<form class="shell" aria-label="Portfolio terminal">
+<div class="shell-title"><i aria-hidden="true"></i>sakthi@portfolio &nbsp;~&nbsp; zsh</div>
+<div class="command"><label for="cmd">~ $</label><input type="text" id="cmd" aria-label="Command" value="open work" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="submit">Run ↵</button></div>
+<div class="response" aria-live="polite"></div>
+</form>
+<div class="actions"><a class="solid" href="#contact">Get in touch ${arrow}</a><a class="line-link" href="#work">View projects <span>↓</span></a></div>
 </div>
-<figure class="portrait"><div class="exposure"><img src="/assets/portrait.webp" width="800" height="1000" alt="Sakthi Sanjay M" fetchpriority="high"></div></figure>
-<div class="wave" aria-hidden="true"></div>
-<div class="deck">
+<div class="companion">
+<button type="button" class="byte" aria-label="Ask Byte for a portfolio tip"><img src="/assets/byte.webp" width="900" height="900" alt="" fetchpriority="high"></button>
+<p id="tip" aria-live="polite">Psst… try typing <b>help</b>.</p>
+</div>
+</div>
+<div class="wrap deck">
 <div class="social"><a href="${links.github}" aria-label="GitHub">${techMark("GitHub", true)}</a><a href="${links.linkedin}" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2ZM8 19H5V9.5h3zM6.5 8.2a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 1 1 0 3.5ZM19 19h-3v-5c0-2.8-3.5-2.7-3.5 0v5h-3V9.5h2.9v1.3C14 8.1 19 8.5 19 13Z"/></svg></a></div>
-<a class="scroll mono" href="#about"><i></i>Scroll to explore</a><div id="palette-picker"></div>
+<a class="scroll mono" href="#work"><i></i>Scroll to explore</a><div id="palette-picker"></div>
 </div></section>
+<section id="work"><div class="wrap section"><p class="over mono">02 / Projects</p><h2>Things I’ve <i>built.</i></h2>
+<div id="project-explorer"><div class="project-index">${projects.map((p) => `<a href="#${p.id}">${p.name}</a>`).join("")}</div>${projects.map(projectPanel).join("")}</div></div></section>
 <span id="approach"></span>
-<section id="about" class="wrap section record"><div><p class="mono over">02 / About</p><h2>Behind the <br>developer<em>.</em></h2></div>
+<section id="about" class="wrap section record"><div><p class="mono over">03 / About</p><h2>Behind the <br><i>code.</i></h2></div>
 <div><p class="pull">I build software for teams and use machine learning to study satellite imagery.</p>
 <p>${esc(profile.about[0].split(". ")[0])}.</p><p>My projects start with a question. How can a recruiter check a coding claim? How can a team see the same change at once? Where did an oil slick begin?</p><a class="line-link" href="#work">Explore the projects ↓</a></div></section>
-<section id="work"><div class="wrap section"><p class="over mono">03 / Projects</p><h2>Selected work<em>.</em></h2>
-<div id="project-explorer"><div class="project-index">${projects.map((p) => `<a href="#${p.id}">${p.name}</a>`).join("")}</div>${projects.map(projectPanel).join("")}</div></div></section>
-<section id="toolkit" class="wrap section record"><div><p class="mono over">04 / Skills</p><h2>Tech stack<em>.</em></h2></div><div class="skills">${stackGroups
+<section id="toolkit" class="wrap section record"><div><p class="mono over">04 / Skills</p><h2>My <i>toolkit.</i></h2></div><div class="skills">${stackGroups
   .map(
     ([label, values], i) =>
       `<details ${i < 3 ? "open" : ""}><summary>${esc(label)}</summary><ul class="tech-grid">${values
@@ -109,16 +114,16 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
         .join("")}</ul></details>`,
   )
   .join("")}</div></section>
-<span id="signals"></span><section class="dark" id="practice"><div class="wrap section"><div class="section-head"><div><p class="mono over">05 / Competitive programming</p><h2>Problem solving<em>.</em></h2></div></div><div class="stats">${signals
+<span id="signals"></span><section class="dark" id="practice"><div class="wrap section"><div class="section-head"><div><p class="mono over">05 / Competitive programming</p><h2>Problem <i>solving.</i></h2></div></div><div class="stats">${signals
   .slice(0, 2)
   .map(
     (s, i) =>
       `<a href="${links[s.urlKey]}"><span class="mono">${i ? "CodeChef" : "LeetCode"} ${arrow}</span><strong><span data-count="${s.count}">${s.count}</span>${i ? "★" : "+"}</strong><b>${i ? "Division 3" : "Problems solved"}</b><p>${esc(s.detail.split(" · ").pop())}</p></a>`,
   )
   .join("")}</div></div></section>
-<span id="about-details"></span><section class="tint" id="background"><div class="wrap section record"><div><p class="mono over">06 / Experience</p><h2>My journey<em>.</em></h2></div><div>${education.map((e) => `<div class="entry"><span class="mono">${esc(e.label)}</span><div><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p>${e.note ? `<small>${esc(e.note)}</small>` : ""}</div></div>`).join("")}<div class="entry"><span class="mono">Certifications</span><p>${esc(signals[2].detail)}<br>${esc(signals[2].note)}</p></div></div></div></section>
+<span id="about-details"></span><section class="tint" id="background"><div class="wrap section record"><div><p class="mono over">06 / Experience</p><h2>My <i>journey.</i></h2></div><div>${education.map((e) => `<div class="entry"><span class="mono">${esc(e.label)}</span><div><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p>${e.note ? `<small>${esc(e.note)}</small>` : ""}</div></div>`).join("")}<div class="entry"><span class="mono">Certifications</span><p>${esc(signals[2].detail)}<br>${esc(signals[2].note)}</p></div></div></div></section>
 
-<section id="contact"><div class="wrap section"><p class="mono over">07 / Contact</p><h2>Let’s build <br>something<em>.</em></h2><div class="actions"><a class="solid" href="${links.linkedin}">Connect on LinkedIn ${arrow}</a><a class="line-link" href="${links.github}">GitHub ${arrow}</a></div></div></section></main>
+<section id="contact"><div class="wrap section"><p class="mono over">07 / Contact</p><h2>Let’s build <br><i>something.</i></h2><div class="actions"><a class="solid" href="${links.linkedin}">Connect on LinkedIn ${arrow}</a><a class="line-link" href="${links.github}">GitHub ${arrow}</a></div></div></section></main>
 <footer class="wrap"><span>© ${new Date().getFullYear()} Sakthi Sanjay M</span><a href="#top">Back to top ↑</a></footer>
 <div class="cursor" aria-hidden="true"></div></body></html>`;
 fs.writeFileSync("index.html", html);

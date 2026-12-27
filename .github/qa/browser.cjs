@@ -22,7 +22,7 @@ const assert = require("node:assert/strict");
           .locator("h1")
           .textContent()
           .then((t) => t.replace(/\s/g, "")),
-        "SakthiSanjay.",
+        "Hey,I’mSakthi.Ibuildsoftware.",
       );
       assert(
         await page
@@ -35,10 +35,20 @@ const assert = require("node:assert/strict");
         ),
         "page width " + width,
       );
-      await page.locator("#opening").waitFor({ state: "hidden" });
+      await page.locator(".byte img").evaluate((img) => img.decode());
+      await page.evaluate(() => document.fonts.ready);
       if (width >= 320)
         await page.screenshot({ path: "/tmp/preview-" + width + ".png" });
-      if (width <= 850) {
+      {
+        await page.locator("#cmd").fill("help");
+        await page.locator("#cmd").press("Enter");
+        assert.match(
+          await page.locator(".response").textContent(),
+          /proofwork/,
+        );
+        await page.locator("#cmd").fill("open work");
+        await page.locator("#cmd").press("Enter");
+        await page.waitForURL("**/#work");
         await page.locator(".menu").click();
         await page.keyboard.press("Escape");
         assert.equal(
@@ -48,6 +58,9 @@ const assert = require("node:assert/strict");
         await page.locator(".menu").click();
       }
       await page.locator('header nav a[href="#work"]').click();
+      await page.getByRole("button", { name: "Next project" }).click();
+      await page.locator("article#devcollab").waitFor();
+      await page.getByRole("button", { name: "Previous project" }).click();
       for (const stage of ["Evidence", "Discovery", "Submission"]) {
         const button = page
           .locator(".proof-controls")

@@ -1,30 +1,6 @@
 const select = (selector) => document.querySelector(selector);
 const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 const hero = select(".hero");
-const opening = select("#opening");
-function introduce() {
-  if (!motion.matches || location.hash || !opening.showModal) return;
-  try {
-    if (sessionStorage.getItem("seenIntro")) return;
-    sessionStorage.setItem("seenIntro", "1");
-  } catch {
-    return;
-  }
-  opening.showModal();
-  opening.querySelector("button").onclick = () => opening.close();
-  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const ready = Promise.allSettled([
-    select(".portrait img").decode(),
-    document.fonts.ready,
-    delay(1250),
-  ]);
-  Promise.race([ready, delay(1850)]).then(() => {
-    if (!opening.open) return;
-    opening.classList.add("leaving");
-    setTimeout(() => opening.close(), 550);
-  });
-}
-introduce();
 const menu = select(".menu");
 function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
@@ -41,11 +17,10 @@ addEventListener("keydown", (e) => {
     menu.focus();
   }
 });
-matchMedia("(max-width:850px)").onchange = () => toggleMenu(false);
 const links = [...document.querySelectorAll("nav a")];
 const chapters = links.map((link) => select(link.getAttribute("href")));
 const progress = select(".progress");
-const portrait = select(".portrait");
+const bot = select(".byte");
 let active = -1;
 function track() {
   document.body.classList.remove("tracking");
@@ -64,11 +39,12 @@ function track() {
     "scaleX(" +
     scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) +
     ")";
-  if (scrollY < hero.offsetHeight)
-    portrait.style.setProperty(
-      "--zoom",
-      motion.matches ? 1 + (scrollY / innerHeight) * 0.13 : 1,
+  if (scrollY < hero.offsetHeight) {
+    bot.style.setProperty(
+      "--lift",
+      motion.matches ? Math.min(scrollY * 0.1, 50) + "px" : "0px",
     );
+  }
 }
 addEventListener("scroll", track, { passive: true });
 addEventListener("resize", track);
@@ -99,43 +75,68 @@ const observer = new IntersectionObserver(
 document
   .querySelectorAll("h2,.entry,.pull,[data-count],.actions")
   .forEach((el) => observer.observe(el));
-const canvas = select("canvas");
-canvas.width = 1600;
-canvas.height = 1000;
-const ctx = canvas.getContext("2d");
-for (let i = 0; i < 29000; i++) {
-  ctx.fillStyle = i < 28000 ? "#fff1" : "#ffffff68";
-  ctx.fillRect(
-    Math.random() * 1600,
-    Math.random() * 1000,
-    Math.random() * 1.6,
-    1,
-  );
-}
-const paths = Array.from({ length: 48 }, (_, i) => {
-  const shift = i * 3;
-  return (
-    '<path opacity="' +
-    (0.13 + i * 0.007) +
-    '" d="M0 ' +
-    (270 + shift) +
-    " C300 " +
-    (20 + shift * 3) +
-    " 490 " +
-    (600 - shift * 2) +
-    " 805 " +
-    (280 + shift * 0.35) +
-    " S1140 " +
-    (110 - shift) +
-    " 1350 " +
-    (130 + shift) +
-    '"/>'
-  );
-});
-select(".wave").innerHTML =
-  '<svg viewBox="0 0 1350 500" preserveAspectRatio="none" stroke="currentColor" stroke-width=".9" fill="none">' +
-  paths.join("") +
-  "</svg>";
+const commands = new Map(
+  links.map((link) => [
+    link.getAttribute("href").slice(1),
+    link.getAttribute("href"),
+  ]),
+);
+for (const project of SITE_CONTENT.projects)
+  commands.set(project.id, "#" + project.id);
+commands.set("skills", "#toolkit");
+commands.set("coding", "#practice");
+commands.set("experience", "#background");
+commands.set("home", "#top");
+const shell = select(".shell");
+const field = select("#cmd");
+const response = select(".response");
+const tips = [
+  "Type origin for a satellite walkthrough.",
+  "Try coding for my contest ratings.",
+  "Type proofwork to follow a submission.",
+  "Try skills to search my stack.",
+  "Type help to see all commands.",
+];
+let tipIndex = 0;
+bot.onclick = () => {
+  select("#tip").textContent = tips[tipIndex];
+  tipIndex = (tipIndex + 1) % tips.length;
+  if (motion.matches)
+    bot.animate(
+      [
+        { rotate: "0deg" },
+        { rotate: "10deg" },
+        { rotate: "-8deg" },
+        { rotate: "0deg" },
+      ],
+      { duration: 520 },
+    );
+};
+field.onfocus = () => field.select();
+shell.onsubmit = (event) => {
+  event.preventDefault();
+  const name = field.value
+    .trim()
+    .toLowerCase()
+    .replace(/^open\s+/, "");
+  const target = commands.get(name);
+  if (!target) {
+    response.textContent =
+      name === "help"
+        ? "Try work, proofwork, devcollab, origin, about, skills, coding, experience or contact."
+        : "Unknown command. Type help to see the options.";
+    field.select();
+    return;
+  }
+  response.textContent = "";
+  field.blur();
+  location.hash = target;
+  const project = SITE_CONTENT.projects.some((p) => p.id === name);
+  const section = select(project ? "#work" : target);
+  section.tabIndex = -1;
+  section.focus({ preventScroll: true });
+  section.scrollIntoView();
+};
 const cursor = select(".cursor");
 const precise = matchMedia("(pointer:fine)");
 let magnet;
@@ -175,8 +176,8 @@ addEventListener(
       magnet.classList.add("magnet");
     }
     if (scrollY < hero.offsetHeight) {
-      hero.style.setProperty("--x", (x / innerWidth - 0.5) * 22 + "px");
-      hero.style.setProperty("--y", (y / innerHeight - 0.5) * 16 + "px");
+      hero.style.setProperty("--x", (x / innerWidth - 0.5) * 32 + "deg");
+      hero.style.setProperty("--y", (y / innerHeight - 0.5) * -20 + "deg");
     }
   },
   { passive: true },
