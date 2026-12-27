@@ -11,6 +11,10 @@
 <a class="brand" href="#top" aria-label="Sakthi Sanjay, home"><span class="portrait"><span class="exposure"><img src="/assets/portrait.webp" width="800" height="1000" alt=""></span></span><span>Sakthi Sanjay M</span></a>
 <button type="button" class="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
 <nav id="navigation" aria-label="Portfolio"><a style="--i:0" href="#top">Home</a><a style="--i:1" href="#work">Work</a><a style="--i:2" href="#about">About</a><a style="--i:3" href="#toolkit">Stack</a><a style="--i:4" href="#practice">Coding</a><a style="--i:5" href="#background">Experience</a><a style="--i:6" href="#contact">Contact</a></nav>
+<button type="button" class="voice" aria-label="Enable Byte’s voice" title="Enable Byte’s voice" aria-pressed="false">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+</svg><span>Voice off</span></button>
 <a class="resume" href="/assets/sakthi-sanjay-resume.pdf" download>Résumé <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M4 15v6h16v-6"/></svg></a>
 </div><i class="progress"></i></header>
 <main id="main">
@@ -28,7 +32,12 @@
 </div>
 <div class="companion">
 <div class="byte-home"><div class="guide">
-<button type="button" class="byte" aria-label="Ask Byte for a portfolio tip"><img src="/assets/byte.webp" width="900" height="900" alt="" fetchpriority="high"></button>
+<button type="button" class="byte" aria-label="Ask Byte for a portfolio tip"><span class="head"><img src="/assets/byte.webp" width="900" height="900" alt="" fetchpriority="high">
+<span class="display" aria-hidden="true">
+<span class="gaze"><i class="eye"></i><i class="eye"></i></span>
+<svg viewBox="0 0 100 100" class="mouth" aria-hidden="true"><path d="M44.5 71 Q50 76.5 55.5 71"/></svg>
+<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+</span></span></button>
 <p class="speech" aria-live="polite" aria-atomic="true"></p>
 </div></div>
 <p id="tip" aria-live="polite">I’m Byte. Try typing <b>help</b>.</p>

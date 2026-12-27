@@ -6,7 +6,9 @@ function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
   menu.textContent = open ? "Close" : "Menu";
   document.body.style.overflow = open ? "hidden" : "";
-  for (const node of document.querySelectorAll("main,footer,.brand,.resume"))
+  for (const node of document.querySelectorAll(
+    "main,footer,.brand,.resume,.voice",
+  ))
     node.toggleAttribute("inert", open);
 }
 menu.onclick = () => toggleMenu(menu.getAttribute("aria-expanded") === "false");
@@ -32,18 +34,99 @@ let centerX = 0;
 let centerY = 0;
 let pointer = null;
 
+const voice = select(".voice");
+const synth = window.speechSynthesis;
+const tip = select("#tip");
+const moods = [
+  "friendly",
+  "focused",
+  "curious",
+  "curious",
+  "focused",
+  "happy",
+  "happy",
+];
+let currentLine;
+let enabled = false;
+
+function stopVoice() {
+  if (!currentLine) return;
+  currentLine = null;
+  bot.classList.remove("talking");
+  synth.cancel();
+}
+function setVoice(on) {
+  enabled = on;
+  voice.setAttribute("aria-pressed", String(on));
+  voice.title = on ? "Mute Byte’s voice" : "Enable Byte’s voice";
+  voice.setAttribute("aria-label", voice.title);
+  voice.querySelector("span").textContent = on ? "Voice on" : "Voice off";
+  if (!on) stopVoice();
+}
+function unavailable() {
+  setVoice(false);
+  const message = "Voice unavailable on this device. Byte will use captions.";
+  if (docked) {
+    speech.textContent = message;
+    speech.classList.add("speaking");
+    clearTimeout(speechTimer);
+    speechTimer = setTimeout(dismiss, 5000);
+  } else tip.textContent = message;
+}
+function say(text) {
+  stopVoice();
+  if (!enabled || document.hidden) return;
+  if (!synth || !window.SpeechSynthesisUtterance) {
+    unavailable();
+    return;
+  }
+  const line = new SpeechSynthesisUtterance(text);
+  line.lang = "en-IN";
+  line.pitch = 1.15;
+  line.rate = 1;
+  currentLine = line;
+  line.onstart = () => {
+    if (currentLine === line) bot.classList.add("talking");
+  };
+  line.onend = () => {
+    if (currentLine !== line) return;
+    currentLine = null;
+    bot.classList.remove("talking");
+  };
+  line.onerror = () => {
+    if (currentLine === line) unavailable();
+  };
+  synth.speak(line);
+}
 function dismiss() {
   clearTimeout(speechTimer);
   speech.classList.remove("speaking");
+  stopVoice();
 }
 document.addEventListener("pointerdown", dismiss);
-document.addEventListener("keydown", dismiss);
+document.addEventListener("keydown", (event) => {
+  if (["Escape", "Enter", " "].includes(event.key)) dismiss();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) dismiss();
+});
+window.addEventListener("pagehide", dismiss);
 function speak() {
   clearTimeout(speechTimer);
-  speech.textContent = SITE_CONTENT.guide[chapters[active].id];
-  speech.classList.add("speaking");
-  speechTimer = setTimeout(() => speech.classList.remove("speaking"), 6000);
+  const text = SITE_CONTENT.guide[chapters[active].id];
+  if (active === 0) {
+    tip.textContent = text;
+  } else {
+    speech.textContent = text;
+    speech.classList.add("speaking");
+    speechTimer = setTimeout(() => speech.classList.remove("speaking"), 6500);
+  }
+  say(text);
 }
+voice.onclick = () => {
+  setVoice(!enabled);
+  if (enabled) speak();
+};
 
 function look() {
   const dx = pointer && motion.matches ? pointer.x - centerX : 0;
@@ -51,6 +134,8 @@ function look() {
   const range = docked ? 5 : Math.min(44, innerWidth * 0.04);
   const horizontal = Math.tanh(dx / 300);
   const vertical = Math.tanh(dy / 250);
+  bot.style.setProperty("--eye-x", horizontal * 8 + "%");
+  bot.style.setProperty("--eye-y", vertical * 10 + "%");
   bot.style.transform =
     "perspective(900px) translate(" +
     horizontal * range +
@@ -129,12 +214,13 @@ function track() {
   positionGuide(home.getBoundingClientRect(), fraction);
   if (active !== chapter) {
     active = chapter;
+    bot.dataset.mood = moods[chapter];
     links.forEach((link, i) => {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
     dismiss();
-    if (active > 0) speechTimer = setTimeout(speak, 160);
+    if (active > 0 || enabled) speechTimer = setTimeout(speak, 320);
   }
   select("header").classList.toggle("scrolled", scrollY > 40);
   progress.style.transform = "scaleX(" + fraction + ")";
@@ -213,7 +299,9 @@ let tipIndex = 0;
 bot.onclick = () => {
   if (docked) speak();
   else {
-    select("#tip").textContent = tips[tipIndex];
+    bot.dataset.mood = ["curious", "happy", "focused"][tipIndex % 3];
+    tip.textContent = tips[tipIndex];
+    say(tips[tipIndex]);
     tipIndex = (tipIndex + 1) % tips.length;
   }
   if (motion.matches)
