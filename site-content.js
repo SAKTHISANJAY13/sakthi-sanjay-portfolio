@@ -2,15 +2,12 @@
 var SITE_CONTENT = {
   guide: {
     top: "I’m Byte. Tap me for a tip, or type help in the terminal.",
-    work: "Meet ProofWork, DevCollab and ORIGIN. Use the arrows to tour all three.",
-    about: "Here’s how Sakthi went from team software to satellite imagery.",
-    toolkit:
-      "Looking for a specific tool? Search Sakthi’s stack or pick a category.",
-    practice:
-      "This is where Sakthi practices algorithms. Open either coding profile for more.",
-    background:
-      "Follow Sakthi’s journey through college, his internship and hackathons.",
-    contact: "Have a project in mind? Connect with Sakthi on LinkedIn.",
+    work: "Start with ProofWork, then try the project arrows.",
+    about: "Here’s what sparks Sakthi’s project ideas.",
+    toolkit: "Search Sakthi’s stack or pick a category.",
+    practice: "Explore Sakthi’s LeetCode and CodeChef profiles.",
+    background: "From college to hackathons, here’s Sakthi’s path.",
+    contact: "Want to build together? Find Sakthi on LinkedIn.",
   },
   profile: {
     name: "Sakthi Sanjay M",
