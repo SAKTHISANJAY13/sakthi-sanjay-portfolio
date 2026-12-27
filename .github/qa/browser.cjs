@@ -285,6 +285,28 @@ const assert = require("node:assert/strict");
         );
       }
       await page.locator(".guide:not(.docked)").waitFor();
+      await page.locator("#follow").click();
+      await page.locator("#tour").waitFor();
+      await page.locator("#pause").click();
+      assert.equal(await page.locator("#pause").textContent(), "Resume");
+      await page.locator("#pause").click();
+      await page.locator("#next-stop").click();
+      await page.waitForSelector("#proofwork");
+      await page.locator("#tour-audio").click();
+      await page.locator("#next-stop").click();
+      await page.waitForSelector("article#devcollab");
+      await page.locator("#next-stop").click();
+      await page.waitForSelector("article#origin");
+      await page.screenshot({ path: "/tmp/preview-flight-" + width + ".png" });
+      await page.locator("#exit-tour").click();
+      assert(await page.locator("#tour").isHidden());
+      await page.locator(".guide.docked .byte").click();
+      await page.locator("#question").fill("Take me to your skills");
+      await page.locator("#question").press("Enter");
+      await page.waitForURL("**/#toolkit", { timeout: 4000 });
+      await page
+        .locator('.guide[data-scene="toolkit"]')
+        .waitFor({ state: "attached", timeout: 4000 });
       assert.equal(errors.length, 0, errors.join("\n"));
       console.log(width + "px OK");
       await page.close();

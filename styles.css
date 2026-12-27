@@ -1776,3 +1776,319 @@ body:has(#chat[open]) {
   color: var(--light);
   padding: 6px;
 }
+
+/* Byte's flight path and guided tour */
+.companion:before {
+  background-position: var(--dots-x, 0) var(--dots-y, 0);
+}
+#tip {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 42px;
+  box-shadow: 0 8px 30px #11226610;
+  padding: 5px;
+  rotate: 0deg;
+  gap: 0;
+  font-size: 14px;
+}
+#tip:before {
+  display: none;
+}
+#follow,
+#ask {
+  padding: 12px 18px;
+  line-height: 1.4;
+  font-weight: 750;
+  white-space: nowrap;
+  border-radius: 30px;
+}
+#follow {
+  color: white;
+  background: var(--light);
+}
+#follow span {
+  font-size: 11px;
+  margin-right: 5px;
+}
+#follow:hover {
+  background: var(--ink);
+  transform: translateY(-2px);
+}
+#ask {
+  color: var(--ink);
+  background: transparent;
+}
+#ask:hover {
+  color: var(--light);
+  background: var(--wash);
+}
+#hero-caption {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 10px;
+  min-height: 3em;
+  max-width: 38ch;
+  opacity: var(--presence, 1);
+  color: #505666;
+}
+.guide {
+  --bank: 0;
+  transition: translate 0.66s cubic-bezier(0.25, 1.4, 0.4, 1);
+}
+.byte {
+  touch-action: none;
+  user-select: none;
+  rotate: calc(var(--bank) * 1deg);
+}
+.guide.held {
+  transition: none;
+  z-index: 15;
+}
+.held .byte {
+  cursor: grabbing;
+}
+.held .speech,
+.crossing .speech {
+  visibility: hidden;
+}
+.crossing:not(.held) .byte {
+  pointer-events: none;
+}
+.guiding .portrait {
+  opacity: 1;
+}
+.comet {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.comet i {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  border-radius: 50%;
+  background: var(--light);
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+}
+.comet i:nth-child(n + 4) {
+  scale: 0.66;
+}
+.comet i:nth-child(n + 7) {
+  scale: 0.36;
+}
+.orbit {
+  display: none;
+  position: absolute;
+  inset: -29%;
+  border: 1px dashed rgb(var(--rgb) / 0.4);
+  border-radius: 50%;
+}
+.docked[data-scene="toolkit"] .orbit {
+  display: block;
+}
+.orbit .tech-mark {
+  width: 24%;
+  height: 24%;
+  padding: 3%;
+  box-shadow: 0 2px 10px #12234a12;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  translate: -50% -50%;
+}
+.orbit img:nth-child(1) {
+  left: 50%;
+  top: 0;
+}
+.orbit img:nth-child(2) {
+  left: 100%;
+  top: 50%;
+}
+.orbit img:nth-child(3) {
+  left: 50%;
+  top: 100%;
+}
+.orbit img:nth-child(4) {
+  left: 0;
+  top: 50%;
+}
+.sleepy:not(.talking) .eye {
+  scale: 1 0.09;
+}
+.sleepy:not(.talking) .head {
+  rotate: 9deg;
+}
+#background > div:last-child {
+  position: relative;
+}
+#background > div:last-child:before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--light);
+  scale: 1 var(--timeline, 1);
+  transform-origin: top;
+}
+@media (min-width: 1051px) {
+  .west .speech {
+    right: auto;
+    left: calc(100% + 12px);
+    border-radius: 19px 19px 19px 3px;
+  }
+  #chat {
+    margin-left: var(--chat-x, auto);
+    background: white;
+  }
+  #chat::backdrop {
+    background: #10172c12;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 1050px) {
+  .speech {
+    left: auto;
+    right: 0;
+    top: auto;
+    bottom: calc(100% + 12px);
+    border-radius: 17px;
+  }
+  .west .speech {
+    left: 0;
+    right: auto;
+  }
+  .touring .guide.docked {
+    translate: 0 -95px;
+  }
+  #tip {
+    font-size: 13px;
+  }
+  #follow,
+  #ask {
+    padding: 10px 12px;
+  }
+  #hero-caption {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+}
+#tour:not([hidden]) {
+  display: flex;
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 14;
+  background: #141923;
+  color: white;
+  align-items: center;
+  width: min(740px, 94vw);
+  padding: 14px 18px;
+  box-shadow: 0 15px 56px #12234a30;
+  border-radius: 24px;
+  gap: 14px;
+}
+.tour-info {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tour-info strong {
+  display: block;
+  font: 600 12px/1.5 Manrope;
+  color: #b3c9ff;
+  margin-bottom: 3px;
+}
+.tour-controls {
+  display: flex;
+  gap: 5px;
+}
+.tour-controls button {
+  font-size: 13px;
+  font-weight: 700;
+  background: #ffffff16;
+  border-radius: 24px;
+  padding: 10px 13px;
+}
+.tour-controls button:hover,
+#pause {
+  background: white;
+  color: #151925;
+}
+@media (max-width: 750px) {
+  #tour:not([hidden]) {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+  .tour-info {
+    font-size: 13px;
+    width: 100%;
+  }
+  .tour-controls {
+    width: 100%;
+  }
+  .tour-controls button {
+    flex: auto;
+    padding: 9px 5px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit {
+    animation: spin 17s linear infinite;
+  }
+  .orbit img {
+    animation: spin 17s linear infinite reverse;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  body:has([data-scene="work"]) :is(.paper-field, .p2 .plate) {
+    position: relative;
+    overflow: hidden;
+  }
+  body:has([data-scene="work"]) :is(.paper-field, .p2 .plate):after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #70efff, transparent);
+    box-shadow: 0 0 18px #42dfff;
+    pointer-events: none;
+    animation: sweep 2.4s ease-in-out 2 alternate both;
+  }
+  @keyframes sweep {
+    0% {
+      top: 12%;
+      opacity: 0;
+    }
+    30%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      top: 84%;
+      opacity: 0;
+    }
+  }
+  body:has([data-scene="work"]) .p1 .diagram circle {
+    animation: signal 1.5s alternate 4;
+  }
+  @keyframes signal {
+    to {
+      stroke-width: 6px;
+      stroke: #a9ffeb;
+    }
+  }
+  #chat.thinking .chat-head img {
+    animation: nod 0.45s alternate 2;
+  }
+}

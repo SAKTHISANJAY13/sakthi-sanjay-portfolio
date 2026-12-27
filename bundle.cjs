@@ -1,3 +1,11 @@
+require("esbuild").buildSync({
+  entryPoints: ["script.js"],
+  bundle: true,
+  minify: true,
+  format: "iife",
+  outfile: "assets/guide.js",
+  legalComments: "eof",
+});
 const fs = require("node:fs");
 require("esbuild").buildSync({
   entryPoints: ["components.jsx"],
@@ -10,11 +18,5 @@ require("esbuild").buildSync({
   legalComments: "eof",
 });
 fs.mkdirSync("dist", { recursive: true });
-for (const file of [
-  "index.html",
-  "styles.css",
-  "site-content.js",
-  "script.js",
-  "assets",
-])
+for (const file of ["index.html", "styles.css", "site-content.js", "assets"])
   fs.cpSync(file, "dist/" + file, { recursive: true });

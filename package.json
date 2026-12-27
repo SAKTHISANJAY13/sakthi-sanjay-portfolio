@@ -5,6 +5,7 @@
     "build": "node build.cjs && node bundle.cjs"
   },
   "dependencies": {
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

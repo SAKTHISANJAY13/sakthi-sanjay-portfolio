@@ -1,3 +1,4 @@
+import { animateByte, route } from "./journey.js";
 const select = (selector) => document.querySelector(selector);
 const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 
@@ -38,7 +39,15 @@ const voice = select(".voice");
 const player = new Audio();
 player.preload = "none";
 document.body.append(player);
-const tip = select("#tip span");
+const tip = select("#hero-caption");
+const tour = select("#tour");
+let stopIndex = -1,
+  paused = false,
+  advanceTimer,
+  demoTimer,
+  navigationTimer,
+  navigating = false;
+const paint = animateByte({ guide, bot, home, motion });
 const chat = select("#chat");
 const chatAudio = select("#chat-audio");
 const moods = [
@@ -70,6 +79,7 @@ function stopVoice() {
 function updateVoice() {
   const on = enabled && !blocked;
   voice.setAttribute("aria-pressed", String(on));
+  select("#tour-audio").textContent = on ? "Mute" : "Hear Byte";
   chatAudio.textContent = on ? "Mute" : "Hear Byte";
   voice.title = on ? "Mute Byte’s voice" : "Hear Byte’s voice";
   voice.setAttribute("aria-label", voice.title);
@@ -106,21 +116,29 @@ function dismiss() {
 document.addEventListener(
   "click",
   () => {
-    if (!chat.open) dismiss();
+    if (stopIndex < 0 && !chat.open && !navigating) dismiss();
   },
   true,
 );
 document.addEventListener("keydown", (event) => {
+  if (stopIndex >= 0) {
+    if (event.key === "Escape") endTour();
+    return;
+  }
   if (!chat.open && ["Escape", "Enter", " "].includes(event.key)) dismiss();
 });
 document.addEventListener("visibilitychange", () => {
+  if (stopIndex >= 0) {
+    if (document.hidden && !paused) pauseTour();
+    return;
+  }
   if (document.hidden) {
     if (!pending) dismiss();
   } else if (pending) speak();
 });
 window.addEventListener("pagehide", dismiss);
 function speak() {
-  if (chat.open) return;
+  if (chat.open || stopIndex >= 0 || navigating) return;
   clearTimeout(speechTimer);
   const text = SITE_CONTENT.guide[chapters[active].id];
   if (active === 0) {
@@ -141,6 +159,11 @@ function toggleVoice() {
     /* Session only. */
   }
   updateVoice();
+  if (stopIndex >= 0) {
+    if (paused) clearStop();
+    else readStop();
+    return;
+  }
   if (!enabled) stopVoice();
   if (enabled) {
     if (chat.open) say(lastClip);
@@ -172,30 +195,33 @@ function look() {
 }
 
 function positionGuide(bounds, progress) {
-  // Interpolate from the reserved hero space into the margin or mobile header.
-  const avatar = select(".portrait").getBoundingClientRect();
-  const endSize = compact.matches
-    ? avatar.width
-    : Math.min(80, innerWidth * 0.063);
-  const endX = compact.matches
-    ? avatar.left + avatar.width / 2
-    : innerWidth * 0.96;
-  const endY = compact.matches
-    ? select(".bar").offsetHeight / 2
-    : innerHeight * (0.27 + 0.48 * progress);
+  const small = compact.matches;
+  const endSize = small ? 48 : Math.min(80, innerWidth * 0.063);
+  const target = route(chapters, progress, small, motion.matches);
   const travel = Math.max(
     0,
     Math.min(
       1,
-      scrollY / Math.max(1, bounds.top + scrollY + bounds.height * 0.25),
+      scrollY /
+        Math.max(
+          1,
+          Math.min(
+            bounds.top + scrollY + bounds.height * 0.3,
+            chapters[1].offsetTop - innerHeight * 0.5,
+          ),
+        ),
     ),
   );
   const t = motion.matches
     ? travel * travel * (3 - 2 * travel)
     : Number(travel >= 0.75);
   const size = bounds.width + (endSize - bounds.width) * t;
-  centerX = (bounds.left + bounds.width / 2) * (1 - t) + endX * t;
-  centerY = (bounds.top + bounds.height / 2) * (1 - t) + endY * t;
+  centerX = (bounds.left + bounds.width / 2) * (1 - t) + target.x * t;
+  centerY = (bounds.top + bounds.height / 2) * (1 - t) + target.y * t;
+  centerY = Math.max(size / 2, Math.min(innerHeight - size / 2, centerY));
+  guide.classList.toggle("west", centerX < innerWidth / 2);
+  guide.classList.toggle("crossing", target.travelling);
+  if (!guide.classList.contains("held")) paint(centerX, centerY);
   guide.style.transform =
     "translate3d(" +
     (centerX - size / 2) +
@@ -230,7 +256,8 @@ function track() {
             (el) => el.getBoundingClientRect().top <= innerHeight * 0.42,
           ),
         );
-  positionGuide(home.getBoundingClientRect(), fraction);
+  positionGuide(home.getBoundingClientRect(), chapter);
+  guide.dataset.scene = chapters[chapter].id;
   if (active !== chapter) {
     active = chapter;
     bot.dataset.mood = moods[chapter];
@@ -238,7 +265,7 @@ function track() {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    if (chat.open) return;
+    if (chat.open || stopIndex >= 0 || navigating) return;
     dismiss();
     if (active > 0 || enabled) speechTimer = setTimeout(speak, 320);
   }
@@ -316,7 +343,8 @@ const tips = [
   "Type help to see what you can do here.",
 ];
 let tipIndex = 0;
-bot.onclick = () => {
+bot.onclick = (event) => {
+  if (bot.dataset.dragged && event.detail) return;
   if (docked) {
     openChat();
     return;
@@ -412,6 +440,14 @@ addEventListener(
       magnet.classList.add("magnet");
     }
     pointer = { x, y };
+    select(".companion").style.setProperty(
+      "--dots-x",
+      (x / innerWidth) * 12 + "px",
+    );
+    select(".companion").style.setProperty(
+      "--dots-y",
+      (y / innerHeight) * 12 + "px",
+    );
     look();
   },
   { passive: true },
@@ -457,6 +493,16 @@ function suggest(topic) {
   );
 }
 function openChat() {
+  endTour();
+  navigating = false;
+  clearTimeout(navigationTimer);
+  chat.style.setProperty(
+    "--chat-x",
+    Math.min(
+      innerWidth - 500,
+      Math.max(20, centerX > innerWidth / 2 ? centerX - 535 : centerX + 55),
+    ) + "px",
+  );
   dismiss();
   document.body.classList.remove("tracking");
   select("#section-replay").hidden = !docked;
@@ -500,8 +546,16 @@ function playReply(clip) {
 }
 function askQuestion(value) {
   const text = value.trim();
+  chat.classList.add("thinking");
+  setTimeout(() => chat.classList.remove("thinking"), 480);
   if (!text) return;
-  const topic = byteTopic(text, previousTopic);
+  const command =
+    /^(?:please )?(?:show me|take me to|go to|open|navigate to|explain|walk me through)\b/i.test(
+      text,
+    );
+  const topic = /best project|featured project/i.test(text)
+    ? "proofwork"
+    : byteTopic(text, previousTopic);
   previousTopic = topic;
   const request = document.createElement("p");
   request.className = "visitor";
@@ -532,7 +586,13 @@ function askQuestion(value) {
   suggest(topic);
   question.value = "";
   conversation.scrollTop = conversation.scrollHeight;
-  playReply(clip);
+  if (command && target?.[1].startsWith("#")) {
+    chat.onclose = () => {
+      chat.onclose = dismiss;
+      navigateWithByte(target[1].slice(1), clip, topic);
+    };
+    chat.close();
+  } else playReply(clip);
 }
 select("#ask").onclick = openChat;
 select("#section-replay").onclick = () => {
@@ -551,3 +611,172 @@ select("#ask-form").onsubmit = (e) => {
   askQuestion(question.value);
 };
 suggest("");
+
+// Use the same player for the tour, free scrolling and questions. A new stop
+// invalidates both the previous playback promise and its delayed advance.
+const stops = [
+  ["top", "Welcome", "top"],
+  ["proofwork", "ProofWork", "answers/proofwork"],
+  ["devcollab", "DevCollab", "answers/devcollab"],
+  ["origin", "ORIGIN", "answers/origin"],
+  ["about", "About Sakthi", "answers/bio"],
+  ["toolkit", "Skills", "answers/skills"],
+  ["practice", "Coding", "practice"],
+  ["background", "Experience", "answers/intern"],
+  ["contact", "Connect", "contact"],
+];
+function visit(id) {
+  const project = SITE_CONTENT.projects.some((p) => p.id === id);
+  if (project) select('.project-routes a[href="#' + id + '"]')?.click();
+  const target = select(project ? "#work" : "#" + id);
+  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  target.scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
+}
+function navigateWithByte(id, clip, topic) {
+  navigating = true;
+  clearTimeout(navigationTimer);
+  visit(id);
+  playReply(clip);
+  speech.textContent = SITE_CONTENT.answers[topic];
+  speech.classList.add("speaking");
+  navigationTimer = setTimeout(() => {
+    navigating = false;
+    dismiss();
+  }, 10500);
+}
+function clearStop() {
+  clearTimeout(advanceTimer);
+  clearInterval(demoTimer);
+  player.onended = null;
+  dismiss();
+}
+function endTour() {
+  if (stopIndex < 0) return;
+  clearStop();
+  stopIndex = -1;
+  tour.hidden = true;
+  document.body.classList.remove("touring");
+  if (
+    tour.contains(document.activeElement) ||
+    document.activeElement === document.body
+  ) {
+    const current = chapters[active];
+    current.tabIndex = -1;
+    current.focus({ preventScroll: true });
+  }
+  schedule();
+}
+function nextStop() {
+  if (stopIndex < 0) return;
+  if (++stopIndex === stops.length) {
+    endTour();
+    return;
+  }
+  const [id, title, clip] = stops[stopIndex];
+  paused = false;
+  select("#pause").textContent = "Pause";
+  select("#next-stop").textContent =
+    stopIndex === stops.length - 1 ? "Finish" : "Skip →";
+  select(".tour-info strong").textContent =
+    stopIndex + 1 + " / " + stops.length + " · " + title;
+  select(".tour-info span").textContent = clip.startsWith("answers/")
+    ? SITE_CONTENT.answers[clip.slice(8)]
+    : SITE_CONTENT.guide[clip];
+  visit(id);
+  readStop();
+}
+async function readStop() {
+  clearStop();
+  const [id, , clip] = stops[stopIndex];
+  if (["proofwork", "devcollab", "origin"].includes(id)) {
+    let stage = 0;
+    demoTimer = setInterval(() => {
+      const buttons = document.querySelectorAll(
+        "#" + id + " :is(.proof-controls,.stage-controls) button",
+      );
+      if (paused) return;
+      const button = buttons[stage + 1];
+      if (button instanceof HTMLButtonElement) {
+        stage++;
+        button.click();
+      }
+      if (stage >= 2) clearInterval(demoTimer);
+    }, 1900);
+  }
+  const ticket = generation + 1;
+  await say(clip);
+  if (ticket !== generation || paused || stopIndex < 0) return;
+  if (blocked || !enabled) advanceTimer = setTimeout(nextStop, 6800);
+  else
+    player.onended = () => {
+      bot.classList.remove("talking");
+      advanceTimer = setTimeout(nextStop, 900);
+    };
+}
+function pauseTour() {
+  paused = !paused;
+  select("#pause").textContent = paused ? "Resume" : "Pause";
+  if (paused) {
+    clearTimeout(advanceTimer);
+    player.pause();
+  } else if (enabled && !blocked && player.onended && !player.ended) {
+    player
+      .play()
+      .then(() => {
+        if (!player.paused) bot.classList.add("talking");
+      })
+      .catch(() => {
+        if (stopIndex >= 0 && !paused) readStop();
+      });
+  } else readStop();
+}
+select("#follow").onclick = () => {
+  navigating = false;
+  clearTimeout(navigationTimer);
+  blocked = false;
+  updateVoice();
+  tour.hidden = false;
+  document.body.classList.add("touring");
+  nextStop();
+  select("#pause").focus({ preventScroll: true });
+};
+select("#next-stop").onclick = nextStop;
+select("#pause").onclick = pauseTour;
+select("#tour-audio").onclick = toggleVoice;
+select("#exit-tour").onclick = endTour;
+function interrupt() {
+  endTour();
+  if (navigating) {
+    clearTimeout(navigationTimer);
+    navigating = false;
+    dismiss();
+  }
+}
+addEventListener("wheel", interrupt, { passive: true });
+addEventListener("touchmove", interrupt, { passive: true });
+document.addEventListener("keydown", (e) => {
+  if (
+    [
+      "PageDown",
+      "PageUp",
+      "Home",
+      "End",
+      "ArrowDown",
+      "ArrowUp",
+      "Escape",
+    ].includes(e.key)
+  )
+    interrupt();
+});
+document.addEventListener(
+  "click",
+  (e) => {
+    if (
+      e.isTrusted &&
+      e.target instanceof Element &&
+      !e.target.closest("#tour,#follow,.voice")
+    )
+      interrupt();
+  },
+  true,
+);

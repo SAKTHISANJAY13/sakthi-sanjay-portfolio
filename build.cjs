@@ -67,7 +67,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <link rel="canonical" href="https://sakthi-sanjay-portfolio.vercel.app/"><meta property="og:type" content="website"><meta property="og:title" content="Sakthi Sanjay M · Software Developer"><meta property="og:description" content="Selected engineering projects, background and contact."><meta property="og:image" content="https://sakthi-sanjay-portfolio.vercel.app/assets/social.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/instrument.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css"><script src="/site-content.js" defer></script><script src="/assets/questions.js" defer></script><script src="/script.js" defer></script><script type="module" src="/assets/explorer.js"></script></head>
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css"><script src="/site-content.js" defer></script><script src="/assets/questions.js" defer></script><script src="/assets/guide.js" defer></script><script type="module" src="/assets/explorer.js"></script></head>
 
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -102,9 +102,10 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <svg viewBox="0 0 100 100" class="mouth" aria-hidden="true"><path d="M44.5 71 Q50 76.5 55.5 71"/></svg>
 <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 </span></span></button>
-<p class="speech" aria-live="polite" aria-atomic="true"></p>
+<span class="orbit" aria-hidden="true">${["react","python","mongodb","typescript"].map(name=>techMark(name,true)).join("")}</span><p class="speech" aria-live="polite" aria-atomic="true"></p>
 </div></div>
-<div id="tip"><span aria-live="polite">I’m Byte. Try typing <b>help</b>.</span><button type="button" id="ask" aria-haspopup="dialog">Ask Byte ↗</button></div>
+<div id="tip"><button type="button" id="follow"><span aria-hidden="true">▶</span> Follow Byte</button><button type="button" id="ask" aria-haspopup="dialog">Ask Byte ↗</button></div>
+<span id="hero-caption" aria-live="polite">Drag me, or let me show you around.</span>
 </div>
 </div>
 <div class="wrap deck">
@@ -137,6 +138,15 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 
 <section id="contact"><div class="wrap section"><p class="mono over">07 / Contact</p><h2>Let’s build <br><i>something.</i></h2><div class="actions"><a class="solid" href="${links.linkedin}">Connect on LinkedIn ${arrow}</a><a class="line-link" href="${links.github}">GitHub ${arrow}</a></div></div></section></main>
 <footer class="wrap"><span>© ${new Date().getFullYear()} Sakthi Sanjay M</span><a href="#top">Back to top ↑</a></footer>
+<div class="comet" aria-hidden="true"></div>
+<aside id="tour" aria-label="Guided tour" hidden>
+<div class="tour-info" aria-live="polite"><strong></strong><span></span></div>
+<div class="tour-controls">
+<button type="button" id="pause">Pause</button>
+<button type="button" id="next-stop">Skip →</button>
+<button type="button" id="tour-audio">Mute</button>
+<button type="button" id="exit-tour">Exit</button>
+</div></aside>
 <dialog id="chat" aria-labelledby="chat-title">
 <div class="chat-head"><img width="52" height="52" src="/assets/byte.webp" alt=""><strong id="chat-title">Ask Byte</strong><button type="button" id="chat-audio">Mute</button><button type="button" id="chat-close" aria-label="Close chat">×</button></div>
 <div id="conversation" role="log" aria-label="Conversation with Byte" tabindex="0"><p>Hey, I’m Byte! Ask me about Sakthi, his projects or the tools he uses.</p></div>
