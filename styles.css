@@ -1963,8 +1963,19 @@ body:has(#chat[open]) {
     right: auto;
   }
   .touring .guide.docked {
-    translate: 0 -95px;
+    z-index: 15;
   }
+  .touring .orbit {
+    display: none;
+  }
+  .touring.guiding .tour-info {
+    padding-left: 60px;
+    min-height: 52px;
+  }
+  .touring .guide.crossing {
+    opacity: 0.48;
+  }
+
   #tip {
     font-size: 13px;
   }

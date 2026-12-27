@@ -198,6 +198,11 @@ function positionGuide(bounds, chapter) {
   const small = compact.matches;
   const endSize = small ? 48 : Math.min(80, innerWidth * 0.063);
   const target = route(chapters, chapter, small, motion.matches);
+  if (small && stopIndex >= 0 && !target.travelling) {
+    const caption = select(".tour-info").getBoundingClientRect();
+    target.x = caption.left + 24;
+    target.y = caption.top + caption.height / 2;
+  }
   const travel = Math.max(
     0,
     Math.min(
@@ -294,6 +299,7 @@ motion.onchange = schedule;
 const layoutObserver = new ResizeObserver(schedule);
 layoutObserver.observe(document.body);
 layoutObserver.observe(home);
+layoutObserver.observe(tour);
 track();
 const observer = new IntersectionObserver(
   (entries) => {
@@ -699,6 +705,7 @@ function nextStop() {
     ? SITE_CONTENT.answers[clip.slice(8)]
     : SITE_CONTENT.guide[clip];
   visit(id);
+  schedule();
   readStop();
 }
 async function readStop() {
