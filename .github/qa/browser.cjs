@@ -285,14 +285,50 @@ const assert = require("node:assert/strict");
         );
       }
       await page.locator(".guide:not(.docked)").waitFor();
+      if (width === 1440) {
+        const robot = await page.locator(".guide").boundingBox();
+        const x = robot.x + robot.width / 2,
+          y = robot.y + robot.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x - 110, y + 40, { steps: 5 });
+        assert((await page.locator(".guide").boundingBox()).x < robot.x - 80);
+        await page.mouse.up();
+        await page.waitForFunction(
+          () => !document.querySelector(".guide").classList.contains("held"),
+          null,
+          { timeout: 2000 },
+        );
+        assert.equal(await page.locator("#chat").isVisible(), false);
+      }
       await page.locator("#follow").click();
       await page.locator("#tour").waitFor();
-      assert.match(await page.locator(".tour-info strong").textContent(), /Welcome/);
+      assert.match(
+        await page.locator(".tour-info strong").textContent(),
+        /Welcome/,
+      );
       await page.locator("#pause").click();
       assert.equal(await page.locator("#pause").textContent(), "Resume");
       await page.locator("#pause").click();
-      await page.locator("#next-stop").click();
-      await page.waitForSelector("article#proofwork",{timeout:3500});
+      if (width === 1440) {
+        await page.waitForFunction(
+          () => !document.querySelector("audio").paused,
+          null,
+          { timeout: 3000 },
+        );
+        await page
+          .locator("audio")
+          .evaluate((a) => (a.currentTime = a.duration - 0.15));
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector(".tour-info strong")
+              .textContent.includes("ProofWork"),
+          null,
+          { timeout: 4000 },
+        );
+      } else await page.locator("#next-stop").click();
+      await page.waitForSelector("article#proofwork", { timeout: 3500 });
       await page.locator("#tour-audio").click();
       await page.locator("#next-stop").click();
       await page.waitForSelector("article#devcollab");

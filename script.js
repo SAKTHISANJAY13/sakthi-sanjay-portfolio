@@ -194,10 +194,10 @@ function look() {
     "deg)";
 }
 
-function positionGuide(bounds, progress) {
+function positionGuide(bounds, chapter) {
   const small = compact.matches;
   const endSize = small ? 48 : Math.min(80, innerWidth * 0.063);
-  const target = route(chapters, progress, small, motion.matches);
+  const target = route(chapters, chapter, small, motion.matches);
   const travel = Math.max(
     0,
     Math.min(
@@ -265,9 +265,10 @@ function track() {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    if (chat.open || stopIndex >= 0 || navigating) return;
-    dismiss();
-    if (active > 0 || enabled) speechTimer = setTimeout(speak, 320);
+    if (!chat.open && stopIndex < 0 && !navigating) {
+      dismiss();
+      if (active > 0 || enabled) speechTimer = setTimeout(speak, 320);
+    }
   }
   select("header").classList.toggle("scrolled", scrollY > 40);
   progress.style.transform = "scaleX(" + fraction + ")";
@@ -627,10 +628,25 @@ const stops = [
 ];
 function visit(id) {
   const project = SITE_CONTENT.projects.some((p) => p.id === id);
-  if (project) select('.project-routes a[href="#' + id + '"]')?.click();
-  const target = select(project ? "#work" : "#" + id);
+  if (project) {
+    history.replaceState(null, "", "#" + id);
+    select('.project-routes a[href="#' + id + '"]')?.click();
+  }
+  const target = project
+    ? select(".project-routes") || select("#work")
+    : select("#" + id);
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
-  target.scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
+  if (project) {
+    window.scrollTo({
+      top:
+        scrollY +
+        target.getBoundingClientRect().top -
+        select(".bar").offsetHeight -
+        12,
+      behavior: motion.matches ? "smooth" : "instant",
+    });
+  } else
+    target.scrollIntoView({ behavior: motion.matches ? "smooth" : "instant" });
 }
 function navigateWithByte(id, clip, topic) {
   navigating = true;
