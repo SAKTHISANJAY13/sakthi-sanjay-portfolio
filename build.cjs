@@ -85,6 +85,25 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css"><script src="/site-content.js" defer></script><script src="/assets/questions.js" defer></script><script src="/assets/guide.js" defer></script><script type="module" src="/assets/explorer.js"></script></head>
 
 <body>
+<dialog id="intro" aria-label="Launch Sakthi Sanjay’s portfolio">
+<form class="launch-card" method="dialog">
+<canvas width="384" height="384" aria-hidden="true"></canvas>
+<div class="launch-copy">
+<div class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<p>sakthi@sanjay ~ zsh</p>
+<p># best with sound on</p>
+<p class="launch-command">~ $ <span>npm run portfolio</span></p>
+</div>
+<div class="launch-bar"><span>Press <kbd>return ↵</kbd> to run</span><button id="launch" type="submit">Run ↵</button></div>
+</form>
+<div class="intro-sound" role="group" aria-label="Byte’s voice">
+<span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></svg>Sound</span>
+<button type="button" aria-pressed="true">On</button>
+<button type="button" aria-pressed="false">Off</button>
+</div>
+<button id="skip-intro" type="button">Skip intro</button>
+</dialog>
+<script>document.getElementById("intro").showModal();</script>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar">
 <a class="brand" href="#top" aria-label="Sakthi Sanjay, home"><span class="portrait"><span class="exposure"><img src="/assets/portrait.webp" width="800" height="1000" alt=""></span></span><span>${esc(profile.name)}</span></a>
@@ -96,7 +115,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 </svg><span>Voice off</span></button>
 <a class="resume" href="${links.resume}" download>Résumé <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M4 15v6h16v-6"/></svg></a>
 </div><i class="progress"></i></header>
-<main id="main">
+<main id="main" tabindex="-1">
 <section id="top" class="hero">
 <div class="wrap stage">
 <div class="hero-type">

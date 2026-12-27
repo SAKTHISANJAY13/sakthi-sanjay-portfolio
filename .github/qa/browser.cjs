@@ -33,6 +33,18 @@ const assert = require("node:assert/strict");
           };
         });
       await page.goto(process.argv[2] || "http://127.0.0.1:4185");
+      const intro = page.locator("#intro");
+      await intro.waitFor();
+      await page.waitForTimeout(1500);
+      assert(await page.locator("audio").evaluate((a) => a.paused));
+      await page.screenshot({ path: "/tmp/preview-launch-" + width + ".png" });
+      await page.locator(".intro-sound button").last().click();
+      await page.locator(".intro-sound button").first().click();
+      if (width === 768) await page.locator("#launch").press("Enter");
+      else if (width === 390) await page.locator("#launch").tap();
+      else await page.locator("#launch").click();
+      assert(await intro.isHidden());
+      assert.equal(await page.evaluate(() => scrollY), 0);
       assert.equal(
         await page
           .locator("h1")
@@ -238,6 +250,16 @@ const assert = require("node:assert/strict");
       await page.locator('.project-index a[href="#origin"]').click();
       await page.reload();
       async function checkHome() {
+        await intro.waitFor();
+        assert.equal(
+          await page
+            .locator(".intro-sound button")
+            .last()
+            .getAttribute("aria-pressed"),
+          "true",
+        );
+        await page.locator("#skip-intro").click();
+        assert(await intro.isHidden());
         await page.locator("article#proofwork").waitFor();
         await page.waitForFunction(
           () => !location.hash && window.scrollY === 0,

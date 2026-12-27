@@ -147,7 +147,7 @@ export function animateByte({ guide, bot, home, motion }) {
     drag = null;
   });
   gsap.matchMedia().add("(prefers-reduced-motion:no-preference)", () => {
-    if (scrollY < 20 && !location.hash)
+    const arrive = () =>
       gsap.from(home.querySelector(".head"), {
         motionPath: { path: "M0,0 C-50,70 210,80 160,-170" },
         scale: 0.36,
@@ -156,6 +156,9 @@ export function animateByte({ guide, bot, home, motion }) {
         ease: "power3.out",
         clearProps: "transform,opacity",
       });
+    const intro = document.querySelector("dialog");
+    if (intro.open) intro.addEventListener("close", arrive, { once: true });
+    else if (scrollY < 20 && !location.hash) arrive();
     ScrollTrigger.create({
       trigger: "#practice",
       start: "top 55%",

@@ -1,7 +1,9 @@
+import { startIntro } from "./intro.js";
 import { animateByte, route } from "./journey.js";
 const select = (selector) => document.querySelector(selector);
 const motion = matchMedia("(prefers-reduced-motion:no-preference)");
 
+const intro = select("#intro");
 const menu = select(".menu");
 function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
@@ -158,8 +160,8 @@ function speak() {
   }
   say(chapters[active].id);
 }
-function toggleVoice() {
-  enabled = blocked || !enabled;
+function setSound(on) {
+  enabled = on;
   blocked = false;
   try {
     localStorage.setItem("byte-muted", enabled ? "no" : "yes");
@@ -167,6 +169,9 @@ function toggleVoice() {
     /* Session only. */
   }
   updateVoice();
+}
+function toggleVoice() {
+  setSound(blocked || !enabled);
   if (stopIndex >= 0) {
     if (paused) clearStop();
     else readStop();
@@ -391,7 +396,7 @@ function track() {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    if (!chat.open && stopIndex < 0 && !navigating) {
+    if (!intro.open && !chat.open && stopIndex < 0 && !navigating) {
       dismiss();
       if (active > 0 || enabled) speechTimer = setTimeout(speak, 320);
     }
@@ -535,7 +540,7 @@ let magnet;
 addEventListener(
   "pointermove",
   (event) => {
-    if (chat.open) return;
+    if (chat.open || intro.open) return;
     if (!motion.matches || !precise.matches || event.pointerType !== "mouse")
       return;
     const { clientX: x, clientY: y, target } = event;
@@ -925,3 +930,8 @@ document.addEventListener(
   },
   true,
 );
+
+startIntro(intro, motion, enabled, setSound, () => {
+  track();
+  speak();
+});
