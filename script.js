@@ -148,6 +148,7 @@ function speak() {
   if (chat.open || stopIndex >= 0 || navigating) return;
   clearTimeout(speechTimer);
   const text = SITE_CONTENT.guide[chapters[active].id];
+  if (chapters[active].id === "practice") scoreTip.textContent = scoreHint;
   if (active === 0) {
     tip.textContent = text;
   } else {
@@ -201,11 +202,103 @@ function look() {
     "deg)";
 }
 
+const scoreTrack = select(".score-track");
+const scoreTip = select(".score-tip");
+const scoreButtons = [...document.querySelectorAll(".score-read")];
+const scoreModes = [...document.querySelectorAll(".score-switch button")];
+const scoreHint = "Select a number to ask Byte about it.";
+let scorePosition = 0.25;
+let scoreAnimation = 0;
+function pointAtScore(index) {
+  const end = index === 0 ? 0.25 : 0.75;
+  const start = scorePosition;
+  const since = performance.now();
+  cancelAnimationFrame(scoreAnimation);
+  function slide(now) {
+    const t = motion.matches
+      ? Math.min(1, Math.max(0, (now - since) / 460))
+      : 1;
+    scorePosition = start + (end - start) * t * t * (3 - 2 * t);
+    schedule();
+    if (t < 1) scoreAnimation = requestAnimationFrame(slide);
+  }
+  slide(since);
+}
+select(".score-switch").hidden = false;
+scoreTip.textContent = scoreHint;
+scoreModes.forEach((control, mode) => {
+  if (!(control instanceof HTMLButtonElement)) return;
+  control.onclick = () => {
+    if (control.getAttribute("aria-pressed") === "true") return;
+    scoreModes.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button === control)),
+    );
+    scoreButtons.forEach((button, i) => {
+      const stat = SITE_CONTENT.signals[i];
+      const number = button.querySelector("strong");
+      number.querySelector("span").removeAttribute("data-count");
+      number.querySelector("span").textContent = String(
+        mode ? stat.peak : stat.count,
+      );
+      number.querySelector("sup").textContent = mode ? "" : stat.suffix;
+      button.querySelector(".score-label").textContent = mode
+        ? "Peak rating"
+        : stat.milestone;
+      if (motion.matches)
+        number.animate(
+          [
+            { opacity: 0.3, translate: "0 5px" },
+            { opacity: 1, translate: "0 0" },
+          ],
+          { duration: 260 },
+        );
+    });
+    scoreTip.textContent = scoreHint;
+  };
+});
+scoreButtons.forEach((button, i) => {
+  if (!(button instanceof HTMLButtonElement)) return;
+  button.disabled = false;
+  button.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse") pointAtScore(i);
+  });
+  button.onfocus = () => pointAtScore(i);
+  button.onclick = () => {
+    const key = SITE_CONTENT.signals[i].answer;
+    pointAtScore(i);
+    bot.dataset.mood = i ? "curious" : "happy";
+    scoreTip.textContent = SITE_CONTENT.answers[key];
+    if (enabled) {
+      blocked = false;
+      updateVoice();
+      say("answers/" + key);
+    }
+  };
+});
 function positionGuide(bounds, chapter) {
   const small = compact.matches;
   const inToolkit = chapters[chapter].id === "toolkit";
   let endSize = small ? 48 : Math.min(80, innerWidth * 0.063);
   const target = route(chapters, chapter, small, motion.matches);
+  if (chapters[chapter].id === "practice") {
+    const rail = scoreTrack.getBoundingClientRect();
+    endSize = small ? 44 : 56;
+    const phase = motion.matches
+      ? Math.max(
+          0,
+          Math.min(
+            1,
+            (innerHeight * 0.58 -
+              chapters[chapter + 1].getBoundingClientRect().top) /
+              (innerHeight * 0.16),
+          ),
+        )
+      : 0;
+    target.travelling = phase > 0;
+    target.x =
+      (rail.left + rail.width * scorePosition) * (1 - phase) + target.x * phase;
+    target.y = (rail.top + rail.height / 2) * (1 - phase) + target.y * phase;
+  }
   // Leave the skill rows unobstructed, even on narrow screens.
   if (inToolkit && !target.travelling) {
     endSize = small ? 44 : Math.min(60, innerWidth * 0.045);
@@ -289,6 +382,11 @@ function track() {
   if (active !== chapter) {
     active = chapter;
     bot.dataset.mood = moods[chapter];
+    if (chapters[chapter].id === "practice") {
+      cancelAnimationFrame(scoreAnimation);
+      scorePosition = 0.25;
+      scoreTip.textContent = scoreHint;
+    }
     links.forEach((link, i) => {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -330,11 +428,12 @@ const observer = new IntersectionObserver(
       if (!isIntersecting) continue;
       observer.unobserve(target);
       if (!motion.matches) continue;
-      target.classList.add("reveal");
+      if (!target.hasAttribute("data-count")) target.classList.add("reveal");
       const count = target.getAttribute("data-count");
       if (count) {
         const start = performance.now();
         function tick(now) {
+          if (!target.hasAttribute("data-count")) return;
           const t = Math.min(1, (now - start) / 950);
           target.textContent = String(
             Math.round(Number(count) * (1 - (1 - t) ** 3)),

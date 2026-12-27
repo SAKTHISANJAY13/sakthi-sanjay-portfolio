@@ -102,7 +102,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <svg viewBox="0 0 100 100" class="mouth" aria-hidden="true"><path d="M44.5 71 Q50 76.5 55.5 71"/></svg>
 <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 </span></span></button>
-<span class="orbit" aria-hidden="true">${["react","python","mongodb","typescript"].map(name=>techMark(name,true)).join("")}</span><p class="speech" aria-live="polite" aria-atomic="true"></p>
+<span class="orbit" aria-hidden="true">${["react", "python", "mongodb", "typescript"].map((name) => techMark(name, true)).join("")}</span><p class="speech" aria-live="polite" aria-atomic="true"></p>
 </div></div>
 <div id="tip"><button type="button" id="follow"><span aria-hidden="true">▶</span> Follow Byte</button><button type="button" id="ask" aria-haspopup="dialog">Ask Byte ↗</button></div>
 <span id="hero-caption" aria-live="polite">Drag me, or let me show you around.</span>
@@ -127,13 +127,30 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
         .join("")}</ul></details>`,
   )
   .join("")}</div></section>
-<span id="signals"></span><section class="dark" id="practice"><div class="wrap section"><div class="section-head"><div><p class="mono over">05 / Competitive programming</p><h2>Problem <i>solving.</i></h2></div></div><div class="stats">${signals
+<span id="signals"></span><section id="practice" aria-labelledby="practice-title"><div class="wrap section">
+<div class="score-head"><div><p class="mono over">05 / Competitive programming</p><h2 id="practice-title">Problem <i>solving.</i></h2></div>
+<div class="score-switch" role="group" aria-label="Show coding statistics" hidden>
+<button type="button" aria-pressed="true">Milestones</button>
+<button type="button" aria-pressed="false">Peak ratings</button>
+</div></div>
+<div class="stats">
+${signals
   .slice(0, 2)
   .map(
-    (s, i) =>
-      `<a href="${links[s.urlKey]}"><span class="mono">${i ? "CodeChef" : "LeetCode"} ${arrow}</span><strong><span data-count="${s.count}">${s.count}</span>${i ? "★" : "+"}</strong><b>${i ? "Division 3" : "Problems solved"}</b><p>${esc(s.detail.split(" · ").pop())}</p></a>`,
+    (s) => `<div class="score">
+<a href="${links[s.urlKey]}">${s.platform} ${arrow}</a>
+<button type="button" class="score-read" aria-label="Ask Byte about ${s.platform}" aria-describedby="${s.urlKey}-facts" disabled>
+<strong><span data-count="${s.count}">${s.count}</span><sup>${s.suffix}</sup></strong>
+<span class="score-label">${s.milestone}</span>
+</button>
+<span class="score-facts" id="${s.urlKey}-facts">${s.count}${s.suffix} ${s.milestone} · Peak rating ${s.peak}</span>
+</div>`,
   )
-  .join("")}</div></div></section>
+  .join("")}
+</div>
+<div class="score-track" aria-hidden="true"><i></i><i></i></div>
+<p class="score-tip" aria-live="polite"></p>
+</div></section>
 <span id="about-details"></span><section class="tint" id="background"><div class="wrap section record"><div><p class="mono over">06 / Experience</p><h2>My <i>journey.</i></h2></div><div>${education.map((e) => `<div class="entry"><span class="mono">${esc(e.label)}</span><div><h3>${esc(e.title)}</h3><p>${esc(e.detail)}</p>${e.note ? `<small>${esc(e.note)}</small>` : ""}</div></div>`).join("")}<div class="entry"><span class="mono">Certifications</span><p>${esc(signals[2].detail)}<br>${esc(signals[2].note)}</p></div></div></div></section>
 
 <section id="contact"><div class="wrap section"><p class="mono over">07 / Contact</p><h2>Let’s build <br><i>something.</i></h2><div class="actions"><a class="solid" href="${links.linkedin}">Connect on LinkedIn ${arrow}</a><a class="line-link" href="${links.github}">GitHub ${arrow}</a></div></div></section></main>

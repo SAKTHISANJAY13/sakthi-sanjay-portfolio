@@ -285,6 +285,54 @@ const assert = require("node:assert/strict");
           id,
           { timeout: 3000 },
         );
+        if (id === "practice") {
+          const stats = page.locator(".score-read");
+          await page.waitForFunction(
+            () =>
+              document.querySelector(".score-read strong").textContent ===
+              "800+",
+          );
+          await page.screenshot({
+            path: "/tmp/preview-stats-" + width + ".png",
+          });
+          await page.getByRole("button", { name: "Peak ratings" }).click();
+          assert.deepEqual(
+            await page.locator(".score-read strong").allTextContents(),
+            ["1901", "1462"],
+          );
+          await stats.last().focus();
+          await page.waitForFunction(
+            () =>
+              document.querySelector(".guide").getBoundingClientRect().x >
+              innerWidth / 2,
+            null,
+            { timeout: 3000 },
+          );
+          await stats.last().press("Enter");
+          await page.waitForFunction(
+            () =>
+              document
+                .querySelector("audio")
+                .currentSrc.endsWith("answers/chef.mp3") &&
+              !document.querySelector("audio").paused,
+            null,
+            { timeout: 3000 },
+          );
+          assert.match(await page.locator(".score-tip").textContent(), /1462/);
+          await page.screenshot({
+            path: "/tmp/preview-ratings-" + width + ".png",
+          });
+          await page.locator(".voice").click();
+          await stats.first().click();
+          assert(await page.locator("audio").evaluate((a) => a.paused));
+          assert.match(await page.locator(".score-tip").textContent(), /1901/);
+          await page.getByRole("button", { name: "Milestones" }).click();
+          assert.deepEqual(
+            await page.locator(".score-read strong").allTextContents(),
+            ["800+", "2★"],
+          );
+          await page.locator(".voice").click();
+        }
         const rect = await page.locator(".guide").boundingBox();
         assert(
           rect.x >= 0 &&
