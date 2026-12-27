@@ -63,6 +63,21 @@ function projectPanel(p, i) {
 }
 
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  // Run before the browser resolves fragments or restores the previous scroll.
+  history.scrollRestoration = "manual";
+  function startAtHome() {
+    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }
+  startAtHome();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) startAtHome();
+  });
+  window.addEventListener("hashchange", () => {
+    if (!location.hash) startAtHome();
+  });
+</script>
 <title>Sakthi Sanjay M — Software Engineer Portfolio</title><meta name="description" content="Explore Sakthi Sanjay’s engineering work in real-time collaboration, satellite image analysis and skill verification.">
 <link rel="canonical" href="https://sakthi-sanjay-portfolio.vercel.app/"><meta property="og:type" content="website"><meta property="og:title" content="Sakthi Sanjay M · Software Developer"><meta property="og:description" content="Selected engineering projects, background and contact."><meta property="og:image" content="https://sakthi-sanjay-portfolio.vercel.app/assets/social.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
@@ -118,15 +133,15 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <section id="about" class="wrap section record"><div><p class="mono over">03 / About</p><h2>Behind the <br><i>code.</i></h2></div>
 <div><p class="pull">I build software for teams and use machine learning to study satellite imagery.</p>
 <p>${esc(profile.about[0].split(". ")[0])}.</p><p>My projects start with a question. How can a recruiter check a coding claim? How can a team see the same change at once? Where did an oil slick begin?</p><a class="line-link" href="#work">Explore the projects ↓</a></div></section>
-<section id="toolkit" class="wrap section"><div><p class="mono over">04 / Skills</p><h2>My <i>toolkit.</i></h2><p class="tool-hint">${esc(context.SITE_CONTENT.guide.toolkit)}</p></div><div class="skills">${stackGroups
+<section id="toolkit" class="wrap section"><div><p class="mono over">04 / Skills</p><h2>My <i>toolkit.</i></h2><p class="tool-hint">${esc(context.SITE_CONTENT.guide.toolkit)}</p></div><div class="skills"><div class="skill-index">${stackGroups
   .map(
     ([label, values], i) =>
-      `<details ${i < 3 ? "open" : ""}><summary>${esc(label)}</summary><ul class="tech-grid">${values
+      `<div class="skill-row"><h3><span aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(label)}</h3><ul class="tech-grid">${values
         .split(" · ")
         .map((name) => `<li>${techMark(name)}${esc(name)}</li>`)
-        .join("")}</ul></details>`,
+        .join("")}</ul></div>`,
   )
-  .join("")}</div></section>
+  .join("")}</div></div></section>
 <span id="signals"></span><section id="practice" aria-labelledby="practice-title"><div class="wrap section">
 <div class="score-head"><div><p class="mono over">05 / Competitive programming</p><h2 id="practice-title">Problem <i>solving.</i></h2></div>
 <div class="score-switch" role="group" aria-label="Show coding statistics" hidden>

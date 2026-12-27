@@ -15,6 +15,7 @@ const assert = require("node:assert/strict");
       const page = await browser.newPage({
         baseURL: process.argv[2] || "http://127.0.0.1:4185",
         viewport: { width, height: 900 },
+        hasTouch: width <= 390,
         reducedMotion: width === 768 ? "no-preference" : "reduce",
       });
       const errors = [];
@@ -236,12 +237,37 @@ const assert = require("node:assert/strict");
       await page.waitForSelector("article#origin");
       await page.locator('.project-index a[href="#origin"]').click();
       await page.reload();
-      assert(await page.locator("#origin").isVisible());
-      const firstGroup = page.locator(".skill-row button").first();
-      await firstGroup.click();
-      assert.equal(await firstGroup.getAttribute("aria-expanded"), "false");
-      await firstGroup.press("Enter");
-      assert.equal(await firstGroup.getAttribute("aria-expanded"), "true");
+      async function checkHome() {
+        await page.locator("article#proofwork").waitFor();
+        await page.waitForFunction(
+          () => !location.hash && window.scrollY === 0,
+          null,
+          { timeout: 2500 },
+        );
+        assert(await page.locator('nav a[href="#top"][aria-current]').count());
+      }
+      await checkHome();
+      await page.goto("/?visit=direct#practice");
+      await checkHome();
+      await page
+        .locator("#toolkit")
+        .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      const rows = page.locator(".skill-row");
+      assert.equal(await rows.count(), 7);
+      const visibleTools = page.locator(".skill-row li:visible");
+      const count = await visibleTools.count();
+      assert(count > 20);
+      for (const target of [
+        rows.first().locator("h3"),
+        rows.first().locator("li").first(),
+        rows.last().locator("li").last(),
+      ]) {
+        if (width <= 390) await target.tap();
+        else await target.click();
+        assert.equal(await visibleTools.count(), count);
+      }
+      await page.reload();
+      await checkHome();
       for (const a of await page.locator('a[href^="#"]').all())
         assert((await page.locator(await a.getAttribute("href")).count()) > 0);
       const resume = await page.request.get("/assets/sakthi-sanjay-resume.pdf");

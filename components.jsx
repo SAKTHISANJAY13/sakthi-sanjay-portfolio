@@ -15,10 +15,12 @@ const iconUrls = new Map(
 const diagramArt = projects.map(
   (p) => document.querySelector("#" + p.id + " .diagram")?.innerHTML,
 );
-const groups = [...document.querySelectorAll(".skills details")].map((el) => ({
-  label: el.querySelector("summary").textContent,
-  names: [...el.querySelectorAll("li")].map((li) => li.textContent.trim()),
-}));
+const groups = [...document.querySelectorAll(".skills .skill-row")].map(
+  (el) => ({
+    label: el.querySelector("h3").lastChild.textContent,
+    names: [...el.querySelectorAll("li")].map((li) => li.textContent.trim()),
+  }),
+);
 
 function TechList({ names, className }) {
   return (
@@ -230,25 +232,15 @@ function ProjectExplorer() {
   );
 }
 function SkillRow({ group }) {
-  const [open, setOpen] = useState(true);
-  const number = String(group.index + 1).padStart(2, "0");
-  const id = "skill-" + number;
   return (
     <div className="skill-row">
       <h3>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen(!open)}
-        >
-          <span aria-hidden="true">{number}</span>
-          {group.label}
-        </button>
+        <span aria-hidden="true">
+          {String(group.index + 1).padStart(2, "0")}
+        </span>
+        {group.label}
       </h3>
-      <div id={id} hidden={!open}>
-        <TechList names={group.names} className="tech-grid" />
-      </div>
+      <TechList names={group.names} className="tech-grid" />
     </div>
   );
 }
@@ -330,7 +322,7 @@ function StackFinder() {
           </p>
         )}
         {matches.map((g) => (
-          <SkillRow key={g.label + Boolean(filter) + category} group={g} />
+          <SkillRow key={g.label} group={g} />
         ))}
       </div>
     </>

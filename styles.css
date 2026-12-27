@@ -1274,7 +1274,7 @@ body:has(.guide.at-header) .portrait {
   grid-template-columns: minmax(245px, 30%) 1fr;
   gap: 20px;
   align-items: center;
-  padding: 26px 44px 26px 0;
+  padding: 26px 0;
   border-top: 1px solid var(--line);
 }
 .skill-row h3 {
@@ -1282,43 +1282,19 @@ body:has(.guide.at-header) .portrait {
     620 clamp(18px, 1.55vw, 24px)/1.24 Bricolage,
     sans-serif;
   letter-spacing: -0.035em;
-}
-.skill-row button {
   display: flex;
   align-items: baseline;
   gap: clamp(14px, 1.65vw, 26px);
-  text-align: left;
-  letter-spacing: inherit;
+  transition: color 0.25s;
 }
-.skill-row button span {
+.skill-row h3 span {
   font:
     12px ui-monospace,
     monospace;
   color: var(--light);
   letter-spacing: 0;
 }
-.skill-row button:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.skill-row button:after {
-  content: "+";
-  position: absolute;
-  top: 50%;
-  right: 0;
-  translate: 0 -50%;
-  color: #646972;
-  font: 400 20px/1 Manrope;
-  transition:
-    rotate 0.25s,
-    color 0.25s;
-}
-.skill-row button[aria-expanded="true"]:after {
-  content: "−";
-}
-.skill-row:hover button:after,
-.skill-row:hover button {
+.skill-row:hover h3 {
   color: var(--light);
 }
 .skill-row:before {
@@ -1333,7 +1309,7 @@ body:has(.guide.at-header) .portrait {
   transform-origin: left;
   transition: scale 0.28s;
 }
-.skill-row:is(:hover, :focus-within):before {
+.skill-row:hover:before {
   scale: 1;
 }
 .tech-grid {
@@ -1357,17 +1333,6 @@ body:has(.guide.at-header) .portrait {
   background: var(--light);
   border-radius: 50%;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .skill-row > div:not([hidden]) {
-    animation: open-tools 0.28s ease-out;
-  }
-  @keyframes open-tools {
-    from {
-      opacity: 0;
-      translate: 0 4px;
-    }
-  }
-}
 @media (max-width: 1000px) {
   #toolkit {
     grid-template-columns: 1fr;
@@ -1389,13 +1354,7 @@ body:has(.guide.at-header) .portrait {
     gap: 15px;
     padding: 21px 0;
   }
-  .skill-row button {
-    padding-right: 26px;
-  }
-  .skill-row button:after {
-    top: 32px;
-  }
-  .skill-row > div {
+  .skill-row > .tech-grid {
     padding-left: 30px;
   }
   #toolkit .tool-hint {
@@ -1428,7 +1387,7 @@ body:has(.guide.at-header) .portrait {
     width: 18px;
     height: 18px;
   }
-  .skill-row > div {
+  .skill-row > .tech-grid {
     padding-left: 0;
   }
 }
