@@ -118,7 +118,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <section id="about" class="wrap section record"><div><p class="mono over">03 / About</p><h2>Behind the <br><i>code.</i></h2></div>
 <div><p class="pull">I build software for teams and use machine learning to study satellite imagery.</p>
 <p>${esc(profile.about[0].split(". ")[0])}.</p><p>My projects start with a question. How can a recruiter check a coding claim? How can a team see the same change at once? Where did an oil slick begin?</p><a class="line-link" href="#work">Explore the projects ↓</a></div></section>
-<section id="toolkit" class="wrap section"><div><p class="mono over">04 / Skills</p><h2>My <i>toolkit.</i></h2></div><div class="skills">${stackGroups
+<section id="toolkit" class="wrap section"><div><p class="mono over">04 / Skills</p><h2>My <i>toolkit.</i></h2><p class="tool-hint">${esc(context.SITE_CONTENT.guide.toolkit)}</p></div><div class="skills">${stackGroups
   .map(
     ([label, values], i) =>
       `<details ${i < 3 ? "open" : ""}><summary>${esc(label)}</summary><ul class="tech-grid">${values

@@ -287,7 +287,7 @@ function StackFinder() {
           </svg>
           <input
             type="search"
-            placeholder="Search toolkit"
+            placeholder="Search"
             aria-label="Find a technology or category"
             value={query}
             onChange={(e) => {

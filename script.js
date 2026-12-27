@@ -27,6 +27,13 @@ const bot = select(".byte");
 const home = select(".byte-home");
 const guide = select(".guide");
 const speech = select(".speech");
+const hint = select(".tool-hint");
+new MutationObserver(() => {
+  hint.textContent =
+    speech.classList.contains("speaking") && guide.dataset.scene === "toolkit"
+      ? speech.textContent
+      : SITE_CONTENT.guide.toolkit;
+}).observe(speech, { attributes: true, childList: true });
 const compact = matchMedia("(max-width:1050px)");
 let active = -1;
 let speechTimer;
@@ -196,8 +203,24 @@ function look() {
 
 function positionGuide(bounds, chapter) {
   const small = compact.matches;
-  const endSize = small ? 48 : Math.min(80, innerWidth * 0.063);
+  const inToolkit = chapters[chapter].id === "toolkit";
+  let endSize = small ? 48 : Math.min(80, innerWidth * 0.063);
   const target = route(chapters, chapter, small, motion.matches);
+  // Leave the skill rows unobstructed, even on narrow screens.
+  if (inToolkit && !target.travelling) {
+    endSize = small ? 44 : Math.min(60, innerWidth * 0.045);
+    if (small && stopIndex < 0) {
+      const title = select("#toolkit h2").getBoundingClientRect();
+      const avatar = select(".portrait").getBoundingClientRect();
+      const y = title.top + title.height / 2;
+      const atHeader = y < 116;
+      target.y = atHeader ? avatar.top + avatar.height / 2 : y;
+      target.x = atHeader ? avatar.left + avatar.width / 2 : title.right - 48;
+      guide.classList.toggle("at-header", atHeader);
+    }
+  }
+  if (!inToolkit || target.travelling || stopIndex >= 0 || !small)
+    guide.classList.remove("at-header");
   if (small && stopIndex >= 0 && !target.travelling) {
     const caption = select(".tour-info").getBoundingClientRect();
     target.x = caption.left + 24;
