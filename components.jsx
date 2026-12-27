@@ -229,11 +229,35 @@ function ProjectExplorer() {
     </div>
   );
 }
+function SkillRow({ group }) {
+  const [open, setOpen] = useState(true);
+  const number = String(group.index + 1).padStart(2, "0");
+  const id = "skill-" + number;
+  return (
+    <div className="skill-row">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          <span aria-hidden="true">{number}</span>
+          {group.label}
+        </button>
+      </h3>
+      <div id={id} hidden={!open}>
+        <TechList names={group.names} className="tech-grid" />
+      </div>
+    </div>
+  );
+}
 function StackFinder() {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const filter = query.trim().toLowerCase();
   const matches = groups
+    .map((group, index) => ({ ...group, index }))
     .filter((g) => category === "All" || category === g.label)
     .map((g) => ({
       ...g,
@@ -246,42 +270,69 @@ function StackFinder() {
     .filter((g) => g.names.length);
   return (
     <>
-      <div className="filters">
-        {["All", ...groups.map((g) => g.label)].map((name) => (
-          <button
-            key={name}
-            aria-pressed={category === name}
-            onClick={() => {
-              setCategory(name);
+      <div className="skill-tools">
+        <label className="skill-search">
+          <svg
+            aria-hidden="true"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search toolkit"
+            aria-label="Find a technology or category"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setCategory("All");
+            }}
+          />
+        </label>
+        <label className="skill-filter">
+          <select
+            aria-label="Filter by category"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
               setQuery("");
             }}
           >
-            {name}
-          </button>
+            <option value="All">All categories</option>
+            {groups.map((g) => (
+              <option key={g.label}>{g.label}</option>
+            ))}
+          </select>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <path d="m3 6 5 5 5-5" />
+          </svg>
+        </label>
+      </div>
+      <div className="skill-index">
+        {matches.length === 0 && (
+          <p role="status">
+            No matches. Try a tool like Redis or a category like Frontend.
+          </p>
+        )}
+        {matches.map((g) => (
+          <SkillRow key={g.label + Boolean(filter) + category} group={g} />
         ))}
       </div>
-      <label className="skill-search">
-        <span aria-hidden="true">⌕</span>
-        <input
-          type="search"
-          placeholder="Find a technology or category"
-          aria-label="Find a technology or category"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setCategory("All");
-          }}
-        />
-      </label>
-      {matches.length === 0 && (
-        <p role="status">No matching technologies. Try another name.</p>
-      )}
-      {matches.map((g) => (
-        <details key={g.label + Boolean(filter)} open>
-          <summary>{g.label}</summary>
-          <TechList names={g.names} className="tech-grid" />
-        </details>
-      ))}
     </>
   );
 }

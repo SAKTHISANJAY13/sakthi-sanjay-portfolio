@@ -215,10 +215,17 @@ const assert = require("node:assert/strict");
       );
       await page.getByRole("button", { name: "Pause walkthrough" }).click();
       await page
-        .getByRole("button", { name: "Databases", exact: true })
-        .click();
+        .locator("#toolkit")
+        .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      await page
+        .locator(".skills img")
+        .evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: "/tmp/preview-tools-" + width + ".png" });
+      const filter = page.getByRole("combobox", { name: "Filter by category" });
+      await filter.selectOption("Databases");
       assert.equal(await page.locator(".skills li").count(), 4);
-      await page.getByRole("button", { name: "All", exact: true }).click();
+      await filter.selectOption("All");
       const search = page.getByRole("searchbox");
       await search.fill("redis");
       assert.equal(await page.locator(".skills li").count(), 1);
@@ -230,8 +237,11 @@ const assert = require("node:assert/strict");
       await page.locator('.project-index a[href="#origin"]').click();
       await page.reload();
       assert(await page.locator("#origin").isVisible());
-      for (const s of await page.locator(".skills summary").all())
-        await s.click();
+      const firstGroup = page.locator(".skill-row button").first();
+      await firstGroup.click();
+      assert.equal(await firstGroup.getAttribute("aria-expanded"), "false");
+      await firstGroup.press("Enter");
+      assert.equal(await firstGroup.getAttribute("aria-expanded"), "true");
       for (const a of await page.locator('a[href^="#"]').all())
         assert((await page.locator(await a.getAttribute("href")).count()) > 0);
       const resume = await page.request.get("/assets/sakthi-sanjay-resume.pdf");
