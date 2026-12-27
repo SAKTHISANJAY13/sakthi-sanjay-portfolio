@@ -424,7 +424,10 @@ const assert = require("node:assert/strict");
       await page.locator(".guide.docked .byte").click();
       await page.locator("#question").fill("Take me to your skills");
       await page.locator("#question").press("Enter");
-      await page.waitForURL("**/#toolkit", { timeout: 4000 });
+      await page.waitForURL((url) => url.hash === "#toolkit", {
+        timeout: 4000,
+      });
+      assert.equal(new URL(page.url()).search, "?visit=direct");
       await page
         .locator('.guide[data-scene="toolkit"]')
         .waitFor({ state: "attached", timeout: 4000 });
