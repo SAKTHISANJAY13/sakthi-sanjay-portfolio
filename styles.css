@@ -494,11 +494,10 @@ main[inert] .guide {
 .head {
   display: block;
   width: 100%;
+  height: auto;
 }
 .head {
   position: relative;
-  width: 100%;
-  height: auto;
   animation: levitate 4s ease-in-out infinite alternate;
 }
 

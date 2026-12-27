@@ -54,6 +54,16 @@ const assert = require("node:assert/strict");
       );
       await page.locator(".byte img").evaluate((img) => img.decode());
       await page.evaluate(() => document.fonts.ready);
+      assert(
+        await page
+          .locator(".byte img")
+          .evaluate(
+            (img) =>
+              Math.abs(img.offsetHeight - img.offsetWidth) < 2 &&
+              Math.abs(img.parentElement.offsetHeight - img.offsetHeight) < 2,
+          ),
+        "Byte face alignment at " + width,
+      );
       if (width === 768) {
         await page.mouse.move(50, 180);
         await page.waitForFunction(() =>
