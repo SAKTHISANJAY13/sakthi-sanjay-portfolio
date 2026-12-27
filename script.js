@@ -38,7 +38,9 @@ const voice = select(".voice");
 const player = new Audio();
 player.preload = "none";
 document.body.append(player);
-const tip = select("#tip");
+const tip = select("#tip span");
+const chat = select("#chat");
+const chatAudio = select("#chat-audio");
 const moods = [
   "friendly",
   "focused",
@@ -68,6 +70,7 @@ function stopVoice() {
 function updateVoice() {
   const on = enabled && !blocked;
   voice.setAttribute("aria-pressed", String(on));
+  chatAudio.textContent = on ? "Mute" : "Hear Byte";
   voice.title = on ? "Mute Byte’s voice" : "Hear Byte’s voice";
   voice.setAttribute("aria-label", voice.title);
   voice.querySelector("span").textContent = on ? "Mute Byte" : "Hear Byte";
@@ -100,9 +103,15 @@ function dismiss() {
   speech.classList.remove("speaking");
   stopVoice();
 }
-document.addEventListener("click", dismiss, true);
+document.addEventListener(
+  "click",
+  () => {
+    if (!chat.open) dismiss();
+  },
+  true,
+);
 document.addEventListener("keydown", (event) => {
-  if (["Escape", "Enter", " "].includes(event.key)) dismiss();
+  if (!chat.open && ["Escape", "Enter", " "].includes(event.key)) dismiss();
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -111,6 +120,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", dismiss);
 function speak() {
+  if (chat.open) return;
   clearTimeout(speechTimer);
   const text = SITE_CONTENT.guide[chapters[active].id];
   if (active === 0) {
@@ -122,7 +132,7 @@ function speak() {
   }
   say(chapters[active].id);
 }
-voice.onclick = () => {
+function toggleVoice() {
   enabled = blocked || !enabled;
   blocked = false;
   try {
@@ -132,9 +142,13 @@ voice.onclick = () => {
   }
   updateVoice();
   if (!enabled) stopVoice();
-  if (enabled) speak();
-};
+  if (enabled) {
+    if (chat.open) say(lastClip);
+    else speak();
+  }
+}
 
+voice.onclick = toggleVoice;
 function look() {
   const dx = pointer && motion.matches ? pointer.x - centerX : 0;
   const dy = pointer && motion.matches ? pointer.y - centerY : 0;
@@ -196,9 +210,7 @@ function positionGuide(bounds, progress) {
   document.body.classList.toggle("guiding", docked);
   bot.setAttribute(
     "aria-label",
-    docked
-      ? "Replay Byte’s section introduction"
-      : "Ask Byte for a portfolio tip",
+    docked ? "Ask Byte about Sakthi" : "Ask Byte for a portfolio tip",
   );
   look();
 }
@@ -226,6 +238,7 @@ function track() {
       if (i === active) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
+    if (chat.open) return;
     dismiss();
     if (active > 0 || enabled) speechTimer = setTimeout(speak, 320);
   }
@@ -304,12 +317,15 @@ const tips = [
 ];
 let tipIndex = 0;
 bot.onclick = () => {
+  if (docked) {
+    openChat();
+    return;
+  }
   if (blocked) {
     blocked = false;
     updateVoice();
     speak();
-  } else if (docked) speak();
-  else {
+  } else {
     bot.dataset.mood = ["curious", "happy", "focused"][tipIndex % 3];
     tip.textContent = tips[tipIndex];
     say("tip" + tipIndex);
@@ -334,6 +350,11 @@ shell.onsubmit = (event) => {
     .toLowerCase()
     .replace(/^open\s+/, "");
   const target = commands.get(name);
+  if (!target && name && name !== "help") {
+    openChat();
+    askQuestion(field.value);
+    return;
+  }
   if (!target) {
     response.textContent =
       name === "help"
@@ -357,6 +378,7 @@ let magnet;
 addEventListener(
   "pointermove",
   (event) => {
+    if (chat.open) return;
     if (!motion.matches || !precise.matches || event.pointerType !== "mouse")
       return;
     const { clientX: x, clientY: y, target } = event;
@@ -399,3 +421,133 @@ document.documentElement.onpointerleave = () => {
   pointer = null;
   look();
 };
+
+const conversation = select("#conversation");
+const question = select("#question");
+const prompts = select("#prompts");
+let previousTopic = "";
+let lastClip = "answers/hello";
+const suggestions = {
+  projects: ["What is ProofWork?", "DevCollab", "ORIGIN"],
+  proofwork: ["How does grading work?", "ProofWork stack"],
+  devcollab: ["How does it sync?", "Other projects"],
+  origin: ["Which model does it use?", "Other projects"],
+  skills: ["Languages", "Web frameworks", "Databases", "Machine learning"],
+  bio: ["Education", "Internships", "Achievements"],
+  study: ["CGPA", "Leadership", "Certifications"],
+  practice: ["CodeChef", "Hackathons"],
+};
+function suggest(topic) {
+  const choices = suggestions[topic] || [
+    "Who is Sakthi?",
+    "Skills",
+    "Projects",
+    "Contact",
+  ];
+  prompts.replaceChildren(
+    ...choices.map((label) => {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = () => {
+        askQuestion(label);
+        question.focus({ preventScroll: true });
+      };
+      return button;
+    }),
+  );
+}
+function openChat() {
+  dismiss();
+  document.body.classList.remove("tracking");
+  select("#section-replay").hidden = !docked;
+  chat.showModal();
+  question.focus({ preventScroll: true });
+  conversation.scrollTop = conversation.scrollHeight;
+}
+function replyLink(topic) {
+  const links = SITE_CONTENT.profile.links;
+  const project =
+    {
+      proofstack: "proofwork",
+      grading: "proofwork",
+      sync: "devcollab",
+      model: "origin",
+    }[topic] || topic;
+  const item = SITE_CONTENT.projects.find((p) => p.id === project);
+  if (item) return [item.name, "#" + item.id];
+  if (
+    ["study", "grade", "leadership", "cert", "intern", "awards"].includes(topic)
+  )
+    return ["Background", "#background"];
+  if (["skills", "core", "web", "languages", "data"].includes(topic))
+    return ["Skills", "#toolkit"];
+  return {
+    bio: ["About", "#about"],
+    projects: ["Projects", "#work"],
+    contact: ["LinkedIn", links.linkedin],
+    github: ["GitHub", links.github],
+    resume: ["Download résumé", links.resume],
+    practice: ["LeetCode", links.leetcode],
+    chef: ["CodeChef", links.codechef],
+  }[topic];
+}
+function playReply(clip) {
+  lastClip = clip;
+  if (!enabled) return;
+  blocked = false;
+  updateVoice();
+  say(clip);
+}
+function askQuestion(value) {
+  const text = value.trim();
+  if (!text) return;
+  const topic = byteTopic(text, previousTopic);
+  previousTopic = topic;
+  const request = document.createElement("p");
+  request.className = "visitor";
+  request.textContent = text;
+  const answer = document.createElement("p");
+  answer.textContent = SITE_CONTENT.answers[topic];
+  const clip = "answers/" + topic;
+  const controls = document.createElement("span");
+  const replay = document.createElement("button");
+  replay.textContent = "↻ Replay";
+  replay.onclick = () => {
+    lastClip = clip;
+    if (!enabled) toggleVoice();
+    else playReply(clip);
+  };
+  controls.append(replay);
+  const target = replyLink(topic);
+  if (target) {
+    const link = document.createElement("a");
+    link.textContent = target[0] + " ↗";
+    link.href = target[1];
+    if (topic === "resume") link.download = "";
+    link.onclick = () => chat.close();
+    controls.append(link);
+  }
+  answer.append(controls);
+  conversation.append(request, answer);
+  suggest(topic);
+  question.value = "";
+  conversation.scrollTop = conversation.scrollHeight;
+  playReply(clip);
+}
+select("#ask").onclick = openChat;
+select("#section-replay").onclick = () => {
+  const id = chapters[active].id;
+  const intro = document.createElement("p");
+  intro.textContent = SITE_CONTENT.guide[id];
+  conversation.append(intro);
+  conversation.scrollTop = conversation.scrollHeight;
+  playReply(id);
+};
+select("#chat-close").onclick = () => chat.close();
+chat.onclose = dismiss;
+chatAudio.onclick = () => toggleVoice();
+select("#ask-form").onsubmit = (e) => {
+  e.preventDefault();
+  askQuestion(question.value);
+};
+suggest("");

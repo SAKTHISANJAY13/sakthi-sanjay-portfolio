@@ -106,6 +106,45 @@ const assert = require("node:assert/strict");
           true,
         );
         assert.equal(await page.locator(".talking").count(), 0);
+        await page.locator("#ask").click();
+        const ask = async (text) => {
+          await page.locator("#question").fill(text);
+          await page.locator("#question").press("Enter");
+        };
+        await ask("What projects has Sakthi built?");
+        assert.equal(
+          await page.locator("audio").evaluate((a) => a.paused),
+          true,
+        );
+        await page.locator("#prompts button").first().click();
+        await page.locator("#chat-audio").click();
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector("audio")
+              .currentSrc.endsWith("/answers/proofwork.mp3") &&
+            !document.querySelector("audio").paused,
+          null,
+          { timeout: 4000 },
+        );
+        await ask("How does it work?");
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector("audio")
+              .currentSrc.endsWith("/answers/grading.mp3") &&
+            !document.querySelector("audio").paused,
+          null,
+          { timeout: 4000 },
+        );
+        await page.screenshot({ path: "/tmp/preview-chat-" + width + ".png" });
+        await page.locator("#chat-audio").click();
+        await ask("What is his phone number?");
+        assert.match(
+          await page.locator("#conversation p").last().textContent(),
+          /don’t have/,
+        );
+        await page.keyboard.press("Escape");
         await page.locator("#cmd").fill("help");
         await page.locator("#cmd").press("Enter");
         assert.match(

@@ -1590,3 +1590,189 @@ footer {
 .tech-grid li:hover {
   translate: 0 -3px;
 }
+
+#tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  text-align: left;
+  line-height: 1.45;
+}
+#ask,
+#ask-form button {
+  border-radius: 30px;
+  background: var(--light);
+  color: white;
+  padding: 9px 15px;
+  white-space: nowrap;
+  font-weight: 750;
+}
+#ask:hover,
+#ask-form button:hover {
+  background: var(--ink);
+  transform: translateY(-2px);
+}
+body:has(#chat[open]) {
+  overflow: hidden;
+}
+#chat {
+  width: min(480px, 94vw);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: 0 30px 120px #151d4033;
+  color: var(--ink);
+  background: var(--paper);
+}
+#chat[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+#chat::backdrop {
+  background: #10172c66;
+  backdrop-filter: blur(5px);
+}
+.chat-head,
+#prompts,
+#ask-form,
+#conversation p span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chat-head {
+  padding: 14px 20px;
+  background: var(--wash);
+}
+#chat-title {
+  font:
+    700 23px Bricolage,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+#chat-audio {
+  margin-left: auto;
+  color: var(--light);
+  font-size: 13px;
+  font-weight: 700;
+}
+#chat-close {
+  font-size: 26px;
+  width: 32px;
+}
+#conversation {
+  height: min(340px, 40dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+#conversation p {
+  background: var(--wash);
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 3px;
+  max-width: 92%;
+  width: fit-content;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+#conversation p.visitor {
+  margin-left: auto;
+  border-radius: 18px 18px 3px;
+  background: var(--light);
+  color: white;
+}
+#conversation p span {
+  margin-top: 10px;
+  gap: 20px;
+  color: var(--light);
+  font-size: 13px;
+  font-weight: 750;
+}
+#prompts {
+  padding: 12px 16px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#prompts button {
+  padding: 6px 10px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+}
+#prompts button:hover {
+  background: var(--wash);
+  border-color: currentColor;
+}
+#ask-form {
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  margin: 0 14px;
+  padding: 5px 5px 5px 16px;
+}
+#ask-form:focus-within {
+  border-color: var(--light);
+}
+#question {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+#ask-form button {
+  font-size: 23px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+#chat small {
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #chat[open],
+  #conversation p {
+    animation: chat-in 0.23s ease-out;
+  }
+  @keyframes chat-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  body:has(.byte.talking) .chat-head img {
+    animation: nod 0.5s alternate infinite;
+  }
+  @keyframes nod {
+    to {
+      transform: rotate(-6deg) translateY(-3px);
+    }
+  }
+}
+@media (max-height: 520px) {
+  .chat-head {
+    padding: 4px 12px;
+  }
+  .chat-head img,
+  #chat small {
+    display: none;
+  }
+  #chat[open] {
+    max-height: 98dvh;
+    padding-bottom: 5px;
+  }
+  #prompts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+#section-replay {
+  font-size: 13px;
+  color: var(--light);
+  padding: 6px;
+}

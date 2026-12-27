@@ -1,5 +1,50 @@
 // Portfolio content and project workflows.
 var SITE_CONTENT = {
+  answers: {
+    bio: "Sakthi Sanjay is a full-stack developer in Chennai. He builds collaborative tools and works with satellite imagery.",
+    study:
+      "He’s studying Computer Science and Business Systems at Chennai Institute of Technology. His class graduates in 2028.",
+    skills:
+      "He builds web apps with React and Node, works with databases like MongoDB, and uses PyTorch for machine learning.",
+    languages: "He codes in C, C++, Java, Python, JavaScript and TypeScript.",
+    web: "On the front end, he uses React and Next.js. On the back end, he uses Node and Express.",
+    data: "He works with MongoDB, PostgreSQL, MySQL and Redis.",
+    projects:
+      "ProofWork verifies coding skills. DevCollab keeps teams in sync. And Origin looks for oil spills from space.",
+    proofwork:
+      "ProofWork lets employers check a skill claim by tracing it back to code a candidate submitted.",
+    grading:
+      "A separate worker runs the code against hidden tests. That way, grading can recover without holding up the web request.",
+    proofstack: "ProofWork uses React, Node, Express, MongoDB and Redis.",
+    devcollab:
+      "DevCollab brings team tasks, live updates and an AI assistant into one workspace with role-based access.",
+    sync: "DevCollab uses Next.js and MongoDB. Socket.IO and Redis keep task changes in sync across teammates.",
+    origin:
+      "Origin uses satellite images to spot possible oil spills. It compares drift simulations with vessel tracks to look for likely sources.",
+    model:
+      "Origin uses SegFormer to find possible slicks in Sentinel imagery. Vessel tracking data helps narrow down the source.",
+    practice:
+      "He’s solved over eight hundred problems on LeetCode, with a peak contest rating of 1901.",
+    chef: "On CodeChef, he’s earned two stars and reached a peak rating of 1462.",
+    intern:
+      "He worked as a full-stack intern at Altruisty Innovation in November and December of 2025.",
+    awards: "He’s been a finalist at both DevFusion and Hacksagon.",
+    contact:
+      "You can message Sakthi directly on LinkedIn. I’ve got the link right here.",
+    unknown:
+      "I don’t have that detail. Try asking about Sakthi’s projects, skills or experience.",
+    hello:
+      "Hey, I’m Byte! Ask me about Sakthi, his projects or the tools he uses.",
+    github:
+      "You can explore Sakthi’s public repositories on GitHub. Here’s his profile.",
+    resume:
+      "Here’s Sakthi’s résumé. You can download it to read about his work and education.",
+    leadership:
+      "Sakthi’s a vice president in his department at Chennai Institute of Technology.",
+    cert: "His certifications cover networking, data analytics with Python, and artificial intelligence.",
+    core: "His computer science toolkit includes data structures, algorithms, operating systems, networking and databases.",
+    grade: "His portfolio lists a cumulative grade point average of 8.48.",
+  },
   guide: {
     top: "Hey, I’m Byte! Welcome to Sakthi’s portfolio. Let me show you around.",
     work: "I’d start with ProofWork. You can follow a solution from code to a skill profile.",
